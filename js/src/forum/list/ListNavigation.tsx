@@ -27,11 +27,11 @@ import {
   categoriesRouteName,
   categoriesUrl,
   categorySymbol,
+  childrenOf,
   currentTag,
   isTagsEnabled,
   primaryTags,
   secondaryTags,
-  sortTags,
   tagSymbol,
   type LcoyTag,
 } from '../utils/tags';
@@ -377,7 +377,7 @@ export default class ListNavigation extends Component<ListNavigationAttrs> {
       );
     }
 
-    const children = category ? sortTags(((category.children() || []) as LcoyTag[]).filter(Boolean)) : [];
+    const children = category ? childrenOf(category) : [];
 
     if (category && children.length) {
       // "不含子标签"：父分类且不含任何子标签，使用 flarum/tags 的

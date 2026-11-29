@@ -64,6 +64,16 @@ export function sortTags(tags: LcoyTag[]): LcoyTag[] {
   });
 }
 
+/**
+ * 子标签按与 flarum/tags 一致的顺序返回；没有子标签时为空数组。
+ * `children()` 在关系尚未加载时是 false，直接排序会抛错。
+ */
+export function childrenOf(tag: LcoyTag): LcoyTag[] {
+  const children = tag.children();
+
+  return Array.isArray(children) ? sortTags(children.filter(Boolean)) : [];
+}
+
 /** Discourse 的“分类”：一级主标签。 */
 export function primaryTags(): LcoyTag[] {
   return sortTags(allTags().filter((tag) => tag.position() !== null && !tag.isChild()));

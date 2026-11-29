@@ -310,10 +310,6 @@ export default class LcoySidebar extends IndexSidebar {
       items.add(`category${tag.id()}`, this.tagLink(tag, categorySymbol(tag, 'LcoySidebar-linkIcon'), activeRoot === tag), 100 - index);
     });
 
-    // 在 /tags 上，这个入口写着“全部标签”却指向分类页，
-    // 与当前页容易混为一谈：这一页上不再显示。
-    if (app.current.get('routeName') === 'tags') return items;
-
     items.add(
       'allCategories',
       <LinkButton className="LcoySidebar-link--all" href={categoriesUrl()} icon="fas fa-list">

@@ -14,7 +14,7 @@ import type User from 'flarum/common/models/User';
 import type Mithril from 'mithril';
 
 import { forumBool, isExtensionEnabled, t } from '../../../utils/settings';
-import { isTagsEnabled, primaryTags, secondaryTags, sortTags, type LcoyTag } from '../../../utils/tags';
+import { childrenOf, isTagsEnabled, primaryTags, secondaryTags } from '../../../utils/tags';
 import type { SearchQuery, SearchStatus } from './query';
 
 export interface AdvancedFiltersAttrs extends ComponentAttrs {
@@ -192,7 +192,7 @@ export default class AdvancedFilters extends Component<AdvancedFiltersAttrs> {
     for (const tag of primaryTags()) {
       options.push(<option value={tag.slug()}>{tag.name()}</option>);
 
-      const children = sortTags(((tag.children() || []) as LcoyTag[]).filter(Boolean));
+      const children = childrenOf(tag);
 
       for (const child of children) {
         // 固定空格缩进：<option> 不接受 margin 样式。
