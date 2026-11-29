@@ -8,7 +8,7 @@ import ItemList from 'flarum/common/utils/ItemList';
 import type Mithril from 'mithril';
 
 import { forumBool, t } from '../utils/settings';
-import { categorySymbol, sortTags, tagSymbol, tagUrl, type LcoyTag } from '../utils/tags';
+import { categoryColorStyle, categorySymbol, childrenOf, tagSymbol, tagUrl, type LcoyTag } from '../utils/tags';
 
 export interface CategoryHeroAttrs extends IHeroAttrs {
   // 用 "model" 而不是 "tag"：`tag` 属性在到达组件的过程中会丢失。
@@ -21,9 +21,7 @@ export default class CategoryHero extends Hero<CategoryHeroAttrs> {
   }
 
   style(): Record<string, string> | undefined {
-    const color = this.attrs.model.color();
-
-    return color ? { '--category-color': color } : undefined;
+    return categoryColorStyle(this.attrs.model);
   }
 
   bodyItems(): ItemList<Mithril.Children> {
@@ -55,7 +53,7 @@ export default class CategoryHero extends Hero<CategoryHeroAttrs> {
         <ul className="LcoyCategoryHero-children" aria-label={t('hero.subcategories')}>
           {children.map((child) => (
             <li>
-              <Link className="LcoySubcategoryCard" href={tagUrl(child)} style={child.color() ? { '--category-color': child.color() } : undefined}>
+              <Link className="LcoySubcategoryCard" href={tagUrl(child)} style={categoryColorStyle(child)}>
                 <span className="LcoySubcategoryCard-tile">{categorySymbol(child)}</span>
                 <span className="LcoySubcategoryCard-name">{child.name()}</span>
               </Link>
@@ -70,12 +68,6 @@ export default class CategoryHero extends Hero<CategoryHeroAttrs> {
   }
 
   children(): LcoyTag[] {
-    const children = this.attrs.model.children();
-
-    // 子标签在加载标签时通过 `include=children` 到达；在此之前
-    // （或对于标签）没有可列出的内容。
-    if (!Array.isArray(children)) return [];
-
-    return sortTags(children.filter(Boolean));
+    return childrenOf(this.attrs.model);
   }
 }

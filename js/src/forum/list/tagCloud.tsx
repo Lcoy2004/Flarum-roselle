@@ -5,7 +5,7 @@
 import Link from 'flarum/common/components/Link';
 import type Mithril from 'mithril';
 
-import { tagSymbol, tagUrl, type LcoyTag } from '../utils/tags';
+import { tagColorStyle, tagSymbol, tagUrl, type LcoyTag } from '../utils/tags';
 
 export default function tagCloudView(labels: LcoyTag[], title?: string): Mithril.Children {
   return (
@@ -19,12 +19,7 @@ export default function tagCloudView(labels: LcoyTag[], title?: string): Mithril
       <ul className="LcoyTagCloud-list">
         {labels.map((tag) => (
           <li className="LcoyTagCloud-item">
-            <Link
-              className="LcoyTagCloud-tag"
-              href={tagUrl(tag)}
-              title={tag.description() || undefined}
-              style={tag.color() ? { '--tag-color': tag.color() } : undefined}
-            >
+            <Link className="LcoyTagCloud-tag" href={tagUrl(tag)} title={tag.description() || undefined} style={tagColorStyle(tag)}>
               {tagSymbol(tag)}
               <span className="LcoyTagCloud-name">{tag.name()}</span>
               <span className="LcoyTagCloud-count">{tag.discussionCount()}</span>

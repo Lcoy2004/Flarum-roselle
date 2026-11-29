@@ -1,5 +1,16 @@
 # 更新日志
 
+## 2.11.1（2026-11-29）
+
+继续收敛标签与分类的重复逻辑，减少每次绘制的读取次数，界面不变。
+
+- 子标签解析统一为 `utils/tags` 的 `childrenOf`；分类页顶部 `CategoryHero` 不再自己复制一份 `children().filter(Boolean)`。
+- 新增 `tagColorStyle` / `categoryColorStyle`，取代 8 处重复的「有颜色才写 CSS 变量」分支。
+- 标签页「最近更新」直接复用已解析的 latest 日期，不再为每个标签额外读一次 `lastPostedAt`。
+- 版块子标签颜色只读一次；在线人数改用现有 `forumInt`，删除本地 `countAttribute`。
+- 移除仅用于测试、没有样式的 `LcoyTagsHero-activityItem--online` 修饰类。
+- `/tags`、`/categories` 与标签页实测控制台 0 错误。
+
 ## 2.11.0（2026-11-29）
 
 标签页顶部横幅改为社区热度面板，不留空白。

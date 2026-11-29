@@ -15,7 +15,17 @@ import type Discussion from 'flarum/common/models/Discussion';
 import type Mithril from 'mithril';
 
 import { t } from '../utils/settings';
-import { categoryBadge, categorySymbol, childrenOf, isTagsEnabled, separateTagsPage, sortTags, tagUrl, type LcoyTag } from '../utils/tags';
+import {
+  categoryBadge,
+  categoryColorStyle,
+  categorySymbol,
+  childrenOf,
+  isTagsEnabled,
+  separateTagsPage,
+  sortTags,
+  tagUrl,
+  type LcoyTag,
+} from '../utils/tags';
 import { shortAge, fullDate } from '../utils/dates';
 import ListNavigation from './ListNavigation';
 import tagCloudView from './tagCloud';
@@ -27,12 +37,6 @@ function layout(): Layout {
   return app.forum.attribute<string>('lcoyCategoriesLayout') === 'list' ? 'list' : 'boxes';
 }
 
-function colorStyle(tag: LcoyTag): Record<string, string> | undefined {
-  const color = tag.color();
-
-  return color ? { '--category-color': color } : undefined;
-}
-
 function boxesView(categories: LcoyTag[]): Mithril.Children {
   return (
     <ul className="LcoyCategoryBoxes">
@@ -40,7 +44,7 @@ function boxesView(categories: LcoyTag[]): Mithril.Children {
         const children = childrenOf(tag);
 
         return (
-          <li className="LcoyCategoryBox" style={colorStyle(tag)}>
+          <li className="LcoyCategoryBox" style={categoryColorStyle(tag)}>
             <h3 className="LcoyCategoryBox-title">
               {/* 标题链接会通过 ::after 延伸到整个方框；
                   子标签的链接位于其上方。 */}
@@ -155,7 +159,7 @@ function listView(categories: LcoyTag[]): Mithril.Children {
           const children = childrenOf(tag);
 
           return (
-            <tr style={colorStyle(tag)}>
+            <tr style={categoryColorStyle(tag)}>
               <td className="LcoyCategoryTable-category">
                 <h3 className="LcoyCategoryTable-name">
                   <Link href={tagUrl(tag)}>

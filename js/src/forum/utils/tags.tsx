@@ -74,6 +74,20 @@ export function childrenOf(tag: LcoyTag): LcoyTag[] {
   return Array.isArray(children) ? sortTags(children.filter(Boolean)) : [];
 }
 
+/** 给元素设置 `--tag-color`：标签图标、胶囊与卡片共用。 */
+export function tagColorStyle(tag: LcoyTag | null): Record<string, string> | undefined {
+  const color = tag?.color();
+
+  return color ? { '--tag-color': color } : undefined;
+}
+
+/** 分类徽标使用 Discourse 的 `--category-color` 变量。 */
+export function categoryColorStyle(tag: LcoyTag | null): Record<string, string> | undefined {
+  const color = tag?.color();
+
+  return color ? { '--category-color': color } : undefined;
+}
+
 /** Discourse 的“分类”：一级主标签。 */
 export function primaryTags(): LcoyTag[] {
   return sortTags(allTags().filter((tag) => tag.position() !== null && !tag.isChild()));
@@ -136,13 +150,12 @@ export function tagUrl(tag: LcoyTag): string {
  * 没有图标时，一个实心小方块。
  */
 export function categorySymbol(tag: LcoyTag | null, className = ''): Mithril.Children {
-  const color = tag?.color() || '';
   const icon = tag?.icon();
 
   return (
     <span
       className={classList('LcoyCategorySymbol', className, { 'LcoyCategorySymbol--square': !icon })}
-      style={color ? { '--category-color': color } : undefined}
+      style={categoryColorStyle(tag)}
       aria-hidden="true"
     >
       {icon ? <Icon name={icon} /> : null}

@@ -7,8 +7,8 @@ import Link from 'flarum/common/components/Link';
 import type Discussion from 'flarum/common/models/Discussion';
 import type Mithril from 'mithril';
 
-import { t } from '../utils/settings';
-import { categorySymbol, childrenOf, sortTags, tagUrl, type LcoyTag } from '../utils/tags';
+import { forumInt, t } from '../utils/settings';
+import { categorySymbol, childrenOf, sortTags, tagColorStyle, tagUrl, type LcoyTag } from '../utils/tags';
 import { shortAge, fullDate } from '../utils/dates';
 import { formatViews } from '../utils/views';
 import { discussionViews } from './metrics';
@@ -73,10 +73,9 @@ function boardView(tag: LcoyTag, children: LcoyTag[], latest: LatestInfo | null)
   const author = latest ? latest.author : null;
   const views = latest ? latest.views : null;
   const date = latest ? latest.date : null;
-  const color = tag.color();
 
   return (
-    <li className="LcoyBoard" style={color ? { '--tag-color': color } : undefined}>
+    <li className="LcoyBoard" style={tagColorStyle(tag)}>
       <div className="LcoyBoard-head">
         <Link className="LcoyBoard-symbol" href={tagUrl(tag)} tabIndex={-1} aria-hidden="true">
           {categorySymbol(tag)}
@@ -106,12 +105,7 @@ function boardView(tag: LcoyTag, children: LcoyTag[], latest: LatestInfo | null)
           <span className="LcoyBoard-tagsLabel">{t('categories.subtags')}</span>
           <div className="LcoyBoard-children">
             {children.map((child) => (
-              <Link
-                className="LcoyBoard-child"
-                href={tagUrl(child)}
-                title={child.description() || undefined}
-                style={child.color() ? { '--tag-color': child.color() } : undefined}
-              >
+              <Link className="LcoyBoard-child" href={tagUrl(child)} title={child.description() || undefined} style={tagColorStyle(child)}>
                 {categorySymbol(child)}
                 <span className="LcoyBoard-childName">{child.name()}</span>
                 <span className="LcoyBoard-childCount">{child.discussionCount()}</span>
@@ -173,17 +167,6 @@ function boardView(tag: LcoyTag, children: LcoyTag[], latest: LatestInfo | null)
   );
 }
 
-/** 论坛属性里的计数；缺失或非法时为 null，便于直接隐藏。 */
-function countAttribute(name: string): number | null {
-  const raw = app.forum.attribute<unknown>(name);
-
-  if (raw === undefined || raw === null) return null;
-
-  const value = Number(raw);
-
-  return Number.isFinite(value) && value >= 0 ? Math.floor(value) : null;
-}
-
 /**
  * 页面只有一层标题，标签在版块内与「其他标签」中各出现一次。
  * 调用方传入的只有根标签：一级标签是版块，其余是二级标签。
@@ -213,14 +196,17 @@ export default function tagsIndexView(tags: LcoyTag[]): Mithril.Children {
 
   const activePeople = people.size;
   const activeBoards = boardRows.reduce((count, row) => count + (row.tag.discussionCount() > 0 ? 1 : 0), 0);
-  const onlineCount = countAttribute('totalOnlineUsers');
+  const onlineCount = forumInt('totalOnlineUsers', 0);
 
-  // 全站最近一次发帖：所有版块与「其他标签」里最新的 lastPostedAt。
-  const lastActive = boards.concat(others).reduce<Date | null>((latest, tag) => {
-    const date = tag.lastPostedAt();
+  // 全站最近一次发帖：已解析的 latest 里取最大日期，不再重复读取标签属性。
+  const lastActive = boardRows
+    .map((row) => row.latest)
+    .concat(otherLatest)
+    .reduce<Date | null>((latest, info) => {
+      const date = info?.date ?? null;
 
-    return date && (!latest || date > latest) ? date : latest;
-  }, null);
+      return date && (!latest || date > latest) ? date : latest;
+    }, null);
 
   return (
     <div className="LcoyTagsPage">
@@ -229,8 +215,8 @@ export default function tagsIndexView(tags: LcoyTag[]): Mithril.Children {
           <h1 className="LcoyTagsHero-title">{t('categories.tags_title')}</h1>
           <p className="LcoyTagsHero-description">{t('categories.tags_index_description')}</p>
           <div className="LcoyTagsHero-activity">
-            {onlineCount !== null && onlineCount > 0 && (
-              <span className="LcoyTagsHero-activityItem LcoyTagsHero-activityItem--online">
+            {onlineCount > 0 && (
+              <span className="LcoyTagsHero-activityItem">
                 <span className="LcoyTagsHero-liveDot" aria-hidden="true" />
                 {t('categories.online_count', { count: onlineCount })}
               </span>
