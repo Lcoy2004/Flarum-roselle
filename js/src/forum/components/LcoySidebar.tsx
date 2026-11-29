@@ -60,7 +60,11 @@ export default class LcoySidebar extends IndexSidebar {
 
     items.add('community', <SidebarSection name="community">{listItems(this.communitySection().toArray())}</SidebarSection>, 90);
 
-    if (isTagsEnabled() && forumBool('lcoySidebarCategories', true)) {
+    // /tags 现在按版块列出全部一级标签与二级标签：侧栏再列一遍
+    //（分类、标签两段都一样）只是重复，这一页上两段都不显示。
+    const onTagsIndex = app.current.get('routeName') === 'tags';
+
+    if (!onTagsIndex && isTagsEnabled() && forumBool('lcoySidebarCategories', true)) {
       const categories = this.categoryItems();
 
       if (!categories.isEmpty()) {
@@ -73,10 +77,6 @@ export default class LcoySidebar extends IndexSidebar {
         );
       }
     }
-
-    // /tags 本身就是完整的二级标签列表：侧栏再列一遍（连同
-    // “全部标签”链接）只是重复。分类导航仍然保留。
-    const onTagsIndex = app.current.get('routeName') === 'tags';
 
     if (!onTagsIndex && isTagsEnabled() && forumBool('lcoySidebarTags', true)) {
       const tags = this.tagItems();

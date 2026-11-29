@@ -949,12 +949,11 @@ lcoy-roselle:
       category: Tag
       topics: Discussions
       latest: Latest
-      tags_title: Secondary tags
-      tags_count: '{count, plural, one {# tag} other {# tags}}'
-      tags_sort_by: Sort by
-      tags_sort_count: count
-      tags_sort_name: name
-      tags_none: No secondary tags yet.
+      tags_title: Tags
+      tags_index_subtitle: '{boards} boards · {tags} tags'
+      other_tags: Other tags
+      no_discussions: No discussions yet
+      tags_none: No tags yet.
     motion:
       link_copied: Link copied!
     profile:

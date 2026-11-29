@@ -949,12 +949,11 @@ lcoy-roselle:
       category: 标签
       topics: 讨论
       latest: 最新
-      tags_title: 二级标签
-      tags_count: 共 {count} 个标签
-      tags_sort_by: 排序方式
-      tags_sort_count: 数量
-      tags_sort_name: 名称
-      tags_none: 暂无二级标签。
+      tags_title: 标签
+      tags_index_subtitle: '{boards} 个版块 · {tags} 个标签'
+      other_tags: 其他标签
+      no_discussions: 暂无讨论
+      tags_none: 暂无标签。
     motion:
       link_copied: 链接已复制！
     profile:

@@ -13,7 +13,6 @@
 import app from 'flarum/forum/app';
 import { extend, override } from 'flarum/common/extend';
 import Link from 'flarum/common/components/Link';
-import classList from 'flarum/common/utils/classList';
 import type ItemList from 'flarum/common/utils/ItemList';
 import type Discussion from 'flarum/common/models/Discussion';
 import type Mithril from 'mithril';
@@ -208,48 +207,102 @@ function tagsView(labels: LcoyTag[], title?: string): Mithril.Children {
   );
 }
 
-/** 标签页的排序方式；与 Discourse 相同，仅在本次会话中保持。 */
-let tagSort: 'count' | 'name' = 'count';
+/**
+ * 传统论坛的“版块”一行：左侧彩色标识与版块名，右侧主题数，
+ * 下方是子标签与最后一次发表。
+ */
+function boardView(tag: LcoyTag): Mithril.Children {
+  const children = childrenOf(tag);
+  const latest = tag.lastPostedDiscussion() as Discussion | null | false | undefined;
+  const color = tag.color();
 
-function sortLink(key: 'count' | 'name', label: string): Mithril.Children {
   return (
-    <a
-      href="#"
-      className={classList('LcoyTagsPage-sort', { active: tagSort === key })}
-      aria-pressed={tagSort === key ? 'true' : 'false'}
-      onclick={(event: MouseEvent) => {
-        event.preventDefault();
-        tagSort = key;
-      }}
-    >
-      {label}
-    </a>
+    <li className="LcoyBoard" style={color ? { '--tag-color': color } : undefined}>
+      <div className="LcoyBoard-head">
+        <Link className="LcoyBoard-symbol" href={tagUrl(tag)} tabIndex={-1} aria-hidden="true">
+          {categorySymbol(tag)}
+        </Link>
+        <div className="LcoyBoard-main">
+          <h2 className="LcoyBoard-name">
+            <Link href={tagUrl(tag)}>{tag.name()}</Link>
+          </h2>
+          {tag.description() && <p className="LcoyBoard-description">{tag.description()}</p>}
+        </div>
+        <Link className="LcoyBoard-count" href={tagUrl(tag)}>
+          <strong>{tag.discussionCount()}</strong>
+          <span>{t('categories.topics')}</span>
+        </Link>
+      </div>
+
+      {children.length > 0 && (
+        <div className="LcoyBoard-children">
+          {children.map((child) => (
+            <Link
+              className="LcoyBoard-child"
+              href={tagUrl(child)}
+              title={child.description() || undefined}
+              style={child.color() ? { '--tag-color': child.color() } : undefined}
+            >
+              {categorySymbol(child)}
+              <span className="LcoyBoard-childName">{child.name()}</span>
+              <span className="LcoyBoard-childCount">{child.discussionCount()}</span>
+            </Link>
+          ))}
+        </div>
+      )}
+
+      <div className="LcoyBoard-latest">
+        <span className="LcoyBoard-latestLabel">{t('categories.latest')}</span>
+        {latest ? (
+          <>
+            <Link className="LcoyBoard-latestTitle" href={app.route.discussion(latest, latest.lastPostNumber() ?? undefined)}>
+              {latest.title()}
+            </Link>
+            {latest.lastPostedAt() && (
+              <span className="LcoyBoard-latestAge" title={fullDate(latest.lastPostedAt()!)}>
+                {shortAge(latest.lastPostedAt()!)}
+              </span>
+            )}
+          </>
+        ) : (
+          <span className="LcoyBoard-latestNone">{t('categories.no_discussions')}</span>
+        )}
+      </div>
+    </li>
   );
 }
 
 /**
- * Discourse 的 /tags 页面（`.tags-index`）。
+ * Discourse 的 /tags 页面（`.tags-index`），按传统论坛的版块组织：
  *
- * 只有一层标题：页面标题与右侧的排序开关。标签列表本身不再带
- * “全部标签”这样的小标题 —— 它与页面标题说的是同一件事，
- * 左侧栏在 /tags 也不再重复列出这一组标签（见 LcoySidebar）。
+ *   一级标签 = 版块（带简介、主题数、子标签、最后发表）
+ *   没有归入版块的二级标签放在末尾的「其他标签」里
+ *
+ * 页面只有一层标题，标签在版块内与「其他标签」中各出现一次。
  */
-function tagsPageView(labels: LcoyTag[]): Mithril.Children {
-  const sorted = tagSort === 'name' ? labels.slice().sort((a, b) => a.name().localeCompare(b.name(), undefined, { sensitivity: 'base' })) : labels;
+function tagsPageView(tags: LcoyTag[]): Mithril.Children {
+  const boards = sortTags(tags.filter((tag) => tag.position() !== null && !tag.isChild()));
+  const others = tags.filter((tag) => tag.position() === null && !tag.isChild()).sort((a, b) => b.discussionCount() - a.discussionCount());
+
+  // `tags` 只包含根标签，子标签挂在各自的 `children()` 上：
+  // 副标题要数全部标签，而不是根标签的数量。
+  const childCount = boards.reduce((count, board) => count + childrenOf(board).length, 0);
+  const total = boards.length + others.length + childCount;
 
   return (
     <div className="LcoyTagsPage">
       <header className="LcoyTagsPage-header">
         <div className="LcoyTagsPage-heading">
           <h1 className="LcoyTagsPage-title">{t('categories.tags_title')}</h1>
-          <p className="LcoyTagsPage-subtitle">{t('categories.tags_count', { count: labels.length })}</p>
-        </div>
-        <div className="LcoyTagsPage-sortOptions" role="group" aria-label={t('categories.tags_sort_by')}>
-          {sortLink('count', t('categories.tags_sort_count'))}
-          {sortLink('name', t('categories.tags_sort_name'))}
+          <p className="LcoyTagsPage-subtitle">{t('categories.tags_index_subtitle', { boards: boards.length, tags: total })}</p>
         </div>
       </header>
-      {sorted.length ? tagsView(sorted) : <p className="LcoyTagsPage-empty">{t('categories.tags_none')}</p>}
+
+      {boards.length > 0 && <ul className="LcoyBoards">{boards.map((tag) => boardView(tag))}</ul>}
+
+      {others.length > 0 && tagsView(others, t('categories.other_tags'))}
+
+      {!boards.length && !others.length && <p className="LcoyTagsPage-empty">{t('categories.tags_none')}</p>}
     </div>
   );
 }
@@ -296,7 +349,7 @@ export default function installCategoriesPage(): void {
     items.remove('cloud');
 
     if (tagsPage) {
-      items.add('lcoyTagsPage', tagsPageView(labels), 100);
+      items.add('lcoyTagsPage', tagsPageView(tags), 100);
 
       return;
     }
