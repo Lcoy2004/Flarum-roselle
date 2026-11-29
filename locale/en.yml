@@ -950,7 +950,11 @@ lcoy-roselle:
       topics: Discussions
       latest: Latest
       tags_title: Tags
-      tags_index_subtitle: '{boards} boards · {tags} tags'
+      tags_index_description: Browse the community by board, or jump straight into a tag.
+      boards: Boards
+      tags: Tags
+      subtags: Child tags
+      replies_count: '{count, plural, =0 {no replies} one {# reply} other {# replies}}'
       other_tags: Other tags
       no_discussions: No discussions yet
       tags_none: No tags yet.

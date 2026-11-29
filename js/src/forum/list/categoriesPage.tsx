@@ -186,7 +186,12 @@ function listView(categories: LcoyTag[]): Mithril.Children {
 function tagsView(labels: LcoyTag[], title?: string): Mithril.Children {
   return (
     <section className="LcoyTagCloud">
-      {title && <h2 className="LcoyTagCloud-title">{title}</h2>}
+      {title && (
+        <h2 className="LcoyTagCloud-title">
+          <span>{title}</span>
+          <span className="LcoyTagCloud-titleCount">{labels.length}</span>
+        </h2>
+      )}
       <ul className="LcoyTagCloud-list">
         {labels.map((tag) => (
           <li className="LcoyTagCloud-item">
@@ -207,13 +212,38 @@ function tagsView(labels: LcoyTag[], title?: string): Mithril.Children {
   );
 }
 
+/** 主题列表里预取的参与者（作者在首位，其余按最近发言排序）。 */
+interface BoardParticipant {
+  displayName?: string | null;
+  username?: string;
+  avatarUrl?: string | null;
+}
+
+function latestAuthor(discussion: Discussion): BoardParticipant | null {
+  const participants = discussion.attribute<BoardParticipant[]>('lcoyParticipants');
+
+  return Array.isArray(participants) && participants.length ? participants[0] : null;
+}
+
+function avatarView(author: BoardParticipant): Mithril.Children {
+  if (author.avatarUrl) {
+    return <img className="LcoyBoard-avatarImage" src={author.avatarUrl} alt="" loading="lazy" decoding="async" />;
+  }
+
+  const name = author.displayName || author.username || '';
+
+  return <span className="LcoyBoard-avatarInitial">{name.slice(0, 1).toUpperCase()}</span>;
+}
+
 /**
- * 传统论坛的“版块”一行：左侧彩色标识与版块名，右侧主题数，
- * 下方是子标签与最后一次发表。
+ * 传统论坛的“版块”：彩色标识、版块名与简介、主题与子标签计数，
+ * 下方是子标签胶囊，最后是最新一条讨论（头像、标题、回复数、时间）。
  */
 function boardView(tag: LcoyTag): Mithril.Children {
   const children = childrenOf(tag);
   const latest = tag.lastPostedDiscussion() as Discussion | null | false | undefined;
+  const author = latest ? latestAuthor(latest) : null;
+  const date = latest ? latest.lastPostedAt() : null;
   const color = tag.color();
 
   return (
@@ -228,42 +258,70 @@ function boardView(tag: LcoyTag): Mithril.Children {
           </h2>
           {tag.description() && <p className="LcoyBoard-description">{tag.description()}</p>}
         </div>
-        <Link className="LcoyBoard-count" href={tagUrl(tag)}>
-          <strong>{tag.discussionCount()}</strong>
-          <span>{t('categories.topics')}</span>
-        </Link>
+        <div className="LcoyBoard-stats">
+          <span className="LcoyBoard-stat">
+            <strong>{tag.discussionCount()}</strong>
+            <span>{t('categories.topics')}</span>
+          </span>
+          {children.length > 0 && (
+            <span className="LcoyBoard-stat">
+              <strong>{children.length}</strong>
+              <span>{t('categories.subtags')}</span>
+            </span>
+          )}
+        </div>
       </div>
 
       {children.length > 0 && (
-        <div className="LcoyBoard-children">
-          {children.map((child) => (
-            <Link
-              className="LcoyBoard-child"
-              href={tagUrl(child)}
-              title={child.description() || undefined}
-              style={child.color() ? { '--tag-color': child.color() } : undefined}
-            >
-              {categorySymbol(child)}
-              <span className="LcoyBoard-childName">{child.name()}</span>
-              <span className="LcoyBoard-childCount">{child.discussionCount()}</span>
-            </Link>
-          ))}
+        <div className="LcoyBoard-tags">
+          <span className="LcoyBoard-tagsLabel">{t('categories.subtags')}</span>
+          <div className="LcoyBoard-children">
+            {children.map((child) => (
+              <Link
+                className="LcoyBoard-child"
+                href={tagUrl(child)}
+                title={child.description() || undefined}
+                style={child.color() ? { '--tag-color': child.color() } : undefined}
+              >
+                {categorySymbol(child)}
+                <span className="LcoyBoard-childName">{child.name()}</span>
+                <span className="LcoyBoard-childCount">{child.discussionCount()}</span>
+              </Link>
+            ))}
+          </div>
         </div>
       )}
 
       <div className="LcoyBoard-latest">
         <span className="LcoyBoard-latestLabel">{t('categories.latest')}</span>
         {latest ? (
-          <>
-            <Link className="LcoyBoard-latestTitle" href={app.route.discussion(latest, latest.lastPostNumber() ?? undefined)}>
-              {latest.title()}
-            </Link>
-            {latest.lastPostedAt() && (
-              <span className="LcoyBoard-latestAge" title={fullDate(latest.lastPostedAt()!)}>
-                {shortAge(latest.lastPostedAt()!)}
+          <div className="LcoyBoard-latestRow">
+            <span className="LcoyBoard-avatar" aria-hidden="true">
+              {author ? avatarView(author) : null}
+            </span>
+            <div className="LcoyBoard-latestBody">
+              <Link className="LcoyBoard-latestTitle" href={app.route.discussion(latest, latest.lastPostNumber() ?? undefined)}>
+                {latest.title()}
+              </Link>
+              <span className="LcoyBoard-latestMeta">
+                {author && <span className="LcoyBoard-latestAuthor">{author.displayName || author.username}</span>}
+                {author && (
+                  <span className="LcoyBoard-latestDot" aria-hidden="true">
+                    ·
+                  </span>
+                )}
+                <span>{t('categories.replies_count', { count: latest.replyCount() })}</span>
+                {date && (
+                  <>
+                    <span className="LcoyBoard-latestDot" aria-hidden="true">
+                      ·
+                    </span>
+                    <span title={fullDate(date)}>{shortAge(date)}</span>
+                  </>
+                )}
               </span>
-            )}
-          </>
+            </div>
+          </div>
         ) : (
           <span className="LcoyBoard-latestNone">{t('categories.no_discussions')}</span>
         )}
@@ -291,11 +349,21 @@ function tagsPageView(tags: LcoyTag[]): Mithril.Children {
 
   return (
     <div className="LcoyTagsPage">
-      <header className="LcoyTagsPage-header">
-        <div className="LcoyTagsPage-heading">
-          <h1 className="LcoyTagsPage-title">{t('categories.tags_title')}</h1>
-          <p className="LcoyTagsPage-subtitle">{t('categories.tags_index_subtitle', { boards: boards.length, tags: total })}</p>
+      <header className="LcoyTagsHero">
+        <div className="LcoyTagsHero-copy">
+          <h1 className="LcoyTagsHero-title">{t('categories.tags_title')}</h1>
+          <p className="LcoyTagsHero-description">{t('categories.tags_index_description')}</p>
         </div>
+        <dl className="LcoyTagsHero-stats">
+          <div className="LcoyTagsHero-stat">
+            <dd>{boards.length}</dd>
+            <dt>{t('categories.boards')}</dt>
+          </div>
+          <div className="LcoyTagsHero-stat">
+            <dd>{total}</dd>
+            <dt>{t('categories.tags')}</dt>
+          </div>
+        </dl>
       </header>
 
       {boards.length > 0 && <ul className="LcoyBoards">{boards.map((tag) => boardView(tag))}</ul>}

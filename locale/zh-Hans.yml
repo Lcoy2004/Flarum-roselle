@@ -950,7 +950,11 @@ lcoy-roselle:
       topics: 讨论
       latest: 最新
       tags_title: 标签
-      tags_index_subtitle: '{boards} 个版块 · {tags} 个标签'
+      tags_index_description: 按版块浏览社区内容，或直接进入你感兴趣的标签。
+      boards: 版块
+      tags: 标签
+      subtags: 子标签
+      replies_count: '{count, plural, =0 {暂无回复} other {# 条回复}}'
       other_tags: 其他标签
       no_discussions: 暂无讨论
       tags_none: 暂无标签。

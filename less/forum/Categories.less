@@ -271,11 +271,25 @@ td.LcoyCategoryTable-latest {
 }
 
 .LcoyTagCloud-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0 0 12px;
   font-size: 1.17em;
   font-weight: 700;
   line-height: 1.4;
   color: var(--lcoy-primary);
+}
+
+.LcoyTagCloud-titleCount {
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--lcoy-primary-100);
+  color: var(--lcoy-primary-high);
+  font-size: var(--lcoy-font-down-1);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.6;
 }
 
 .LcoyTagCloud-list {
@@ -351,35 +365,104 @@ td.LcoyCategoryTable-latest {
 }
 
 // ---------------------------------------------------------------------
-// 标签页（使用 Discourse 地址的 /tags）：一层标题 + 右侧排序，
-// 列表本身不再带重复的小标题。
+// 标签页（使用 Discourse 地址的 /tags）：顶部横幅 + 版块列表。
 // ---------------------------------------------------------------------
 .LcoyTagsPage {
   font-size: 1rem;
 }
 
-.LcoyTagsPage-header {
+// 横幅：标题与说明在左，版块 / 标签计数在右；底色是一层很淡的
+// 品牌色，右下角一枚圆环作为装饰。
+.LcoyTagsHero {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px 16px;
-  margin-bottom: 8px;
+  gap: 20px 24px;
+  margin: 4px 0 18px;
+  padding: 26px 28px;
+  overflow: hidden;
+  border: 1px solid ~"color-mix(in srgb, var(--lcoy-accent) 16%, var(--lcoy-border))";
+  border-radius: var(--lcoy-radius-large);
+  background:
+    radial-gradient(120% 160% at 100% 0%, var(--lcoy-blob-1), transparent 62%),
+    linear-gradient(130deg, ~"color-mix(in srgb, var(--lcoy-accent) 7%, var(--lcoy-surface))", var(--lcoy-surface) 58%);
+
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    right: -70px;
+    bottom: -110px;
+    width: 220px;
+    height: 220px;
+    border: 28px solid ~"color-mix(in srgb, var(--lcoy-accent) 7%, transparent)";
+    border-radius: 50%;
+  }
 }
 
-.LcoyTagsPage-title {
+.LcoyTagsHero-copy {
+  min-width: 0;
+}
+
+.LcoyTagsHero-title {
   margin: 0;
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1.3;
   color: var(--lcoy-primary);
+  font-size: 1.9rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
 }
 
-.LcoyTagsPage-subtitle {
-  margin: 4px 0 0;
-  color: var(--lcoy-primary-medium);
+.LcoyTagsHero-description {
+  max-width: 34em;
+  margin: 6px 0 0;
+  color: var(--lcoy-primary-high);
   font-size: var(--lcoy-font-down-1);
-  line-height: 1.4;
+  line-height: 1.5;
+}
+
+.LcoyTagsHero-stats {
+  display: flex;
+  align-items: stretch;
+  margin: 0;
+  padding: 6px 4px;
+  border: 1px solid var(--lcoy-border);
+  border-radius: 14px;
+  background: ~"color-mix(in srgb, var(--lcoy-surface) 78%, transparent)";
+}
+
+.LcoyTagsHero-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 84px;
+  padding: 4px 18px;
+
+  & + & {
+    border-left: 1px solid var(--lcoy-border);
+  }
+
+  dd {
+    margin: 0;
+    color: var(--lcoy-primary);
+    font-size: 1.6rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  dt {
+    color: var(--lcoy-primary-medium);
+    font-size: var(--lcoy-font-down-1);
+    letter-spacing: 0.12em;
+    line-height: 1.4;
+  }
 }
 
 // ---------------------------------------------------------------------
@@ -392,7 +475,7 @@ td.LcoyCategoryTable-latest {
 .LcoyBoards {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -402,26 +485,46 @@ td.LcoyCategoryTable-latest {
   position: relative;
   overflow: hidden;
   border: 1px solid var(--lcoy-border);
-  border-radius: 12px;
+  border-radius: 16px;
   background: var(--lcoy-surface);
+  transition:
+    border-color var(--lcoy-duration) var(--lcoy-ease),
+    box-shadow var(--lcoy-duration) var(--lcoy-ease),
+    transform var(--lcoy-duration) var(--lcoy-ease);
 
-  // 左侧一条与版块同色的竖线，像传统论坛的板块色标。
+  // 左侧版块色标：从版块色渐变到透明，比一条实线更有层次。
   &::before {
     content: '';
     position: absolute;
+    z-index: 2;
     inset: 0 auto 0 0;
-    width: 3px;
-    background: var(--tag-color, var(--lcoy-primary-300));
+    width: 4px;
+    background: linear-gradient(
+      to bottom,
+      var(--tag-color, var(--lcoy-primary-300)),
+      ~"color-mix(in srgb, var(--tag-color, var(--lcoy-primary-300)) 35%, transparent)"
+    );
+  }
+
+  &:hover,
+  &:focus-within {
+    border-color: ~"color-mix(in srgb, var(--tag-color, var(--lcoy-accent)) 42%, var(--lcoy-border))";
+    box-shadow: var(--lcoy-shadow-card);
+    transform: translateY(-1px);
   }
 }
 
 .LcoyBoard-head {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 16px 14px 18px;
-  // 极淡的版块色，区块之间因此有层次但不抢眼。
-  background: ~"color-mix(in srgb, var(--tag-color, var(--lcoy-border)) 5%, var(--lcoy-surface))";
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 20px 14px 22px;
+  // 很淡的版块色从上方铺下来，与下方的浅灰「最新」区分层次。
+  background: linear-gradient(
+    to bottom,
+    ~"color-mix(in srgb, var(--tag-color, var(--lcoy-border)) 6%, var(--lcoy-surface))",
+    transparent
+  );
 }
 
 .LcoyBoard-symbol {
@@ -429,13 +532,19 @@ td.LcoyCategoryTable-latest {
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  background: ~"color-mix(in srgb, var(--tag-color, var(--lcoy-primary-medium)) 14%, var(--lcoy-surface))";
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: linear-gradient(
+    145deg,
+    ~"color-mix(in srgb, var(--tag-color, var(--lcoy-primary-medium)) 26%, var(--lcoy-surface))",
+    ~"color-mix(in srgb, var(--tag-color, var(--lcoy-primary-medium)) 9%, var(--lcoy-surface))"
+  );
+  box-shadow: inset 0 0 0 1px ~"color-mix(in srgb, var(--tag-color, var(--lcoy-primary-medium)) 22%, transparent)";
   color: var(--tag-color, var(--lcoy-primary));
-  font-size: 1.15rem;
+  font-size: 1.3rem;
   text-decoration: none;
+  transition: transform var(--lcoy-duration) var(--lcoy-ease);
 
   .LcoyCategorySymbol {
     width: 1em;
@@ -444,14 +553,19 @@ td.LcoyCategoryTable-latest {
   }
 }
 
+.LcoyBoard:hover .LcoyBoard-symbol {
+  transform: scale(1.04);
+}
+
 .LcoyBoard-main {
   flex: 1 1 auto;
   min-width: 0;
+  padding-top: 2px;
 }
 
 .LcoyBoard-name {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 1.15rem;
   font-weight: 600;
   line-height: 1.35;
 
@@ -466,47 +580,79 @@ td.LcoyCategoryTable-latest {
 }
 
 .LcoyBoard-description {
-  margin: 2px 0 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
-  color: var(--lcoy-primary-medium);
+  margin: 4px 0 0;
+  color: var(--lcoy-primary-high);
   font-size: var(--lcoy-font-down-1);
-  line-height: 1.45;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
 }
 
-.LcoyBoard-count {
+// 右侧统计：主题数 / 子标签数，用竖线分开。
+.LcoyBoard-stats {
   display: flex;
   flex: 0 0 auto;
+  align-items: stretch;
+  margin-top: 3px;
+  padding: 4px 2px;
+  border: 1px solid var(--lcoy-border);
+  border-radius: 12px;
+  background: ~"color-mix(in srgb, var(--lcoy-surface) 72%, var(--lcoy-primary-100))";
+}
+
+.LcoyBoard-stat {
+  display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  min-width: 44px;
-  padding-left: 12px;
-  border-left: 1px solid var(--lcoy-border);
-  color: var(--lcoy-primary-medium);
-  font-size: var(--lcoy-font-down-1);
-  line-height: 1.3;
-  text-decoration: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 58px;
+  padding: 2px 14px;
+
+  & + & {
+    border-left: 1px solid var(--lcoy-border);
+  }
 
   strong {
     color: var(--lcoy-primary);
-    font-size: 1.1rem;
+    font-size: 1.15rem;
+    font-weight: 700;
     font-variant-numeric: tabular-nums;
-    line-height: 1.25;
+    line-height: 1.2;
   }
 
-  &:hover {
-    color: var(--lcoy-primary);
-    text-decoration: none;
+  span {
+    color: var(--lcoy-primary-medium);
+    font-size: var(--lcoy-font-down-1);
+    line-height: 1.3;
+    white-space: nowrap;
   }
 }
 
-// 子标签：带底色的胶囊，整块可点。
+// 子标签：左侧一行小标签说明，右侧带底色的胶囊，整块可点。
+.LcoyBoard-tags {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 2px 20px 14px 22px;
+}
+
+.LcoyBoard-tagsLabel {
+  flex: 0 0 auto;
+  padding-top: 7px;
+  color: var(--lcoy-primary-medium);
+  font-size: var(--lcoy-font-down-1);
+  white-space: nowrap;
+}
+
 .LcoyBoard-children {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  padding: 10px 16px 0 18px;
+  min-width: 0;
 }
 
 .LcoyBoard-child {
@@ -514,13 +660,17 @@ td.LcoyCategoryTable-latest {
   align-items: center;
   gap: 6px;
   min-height: 30px;
-  padding: 4px 10px;
+  padding: 4px 11px;
+  border: 1px solid ~"color-mix(in srgb, var(--tag-color, var(--lcoy-primary-medium)) 16%, var(--lcoy-border))";
   border-radius: 999px;
-  background: ~"color-mix(in srgb, var(--tag-color, var(--lcoy-primary-medium)) 8%, var(--lcoy-surface))";
+  background: ~"color-mix(in srgb, var(--tag-color, var(--lcoy-primary-medium)) 7%, var(--lcoy-surface))";
   color: var(--lcoy-primary);
   font-size: var(--lcoy-font-down-1);
   line-height: 1.4;
   text-decoration: none;
+  transition:
+    background-color var(--lcoy-duration) var(--lcoy-ease),
+    border-color var(--lcoy-duration) var(--lcoy-ease);
 
   .LcoyCategorySymbol {
     width: 0.8em;
@@ -529,7 +679,8 @@ td.LcoyCategoryTable-latest {
   }
 
   &:hover {
-    background: ~"color-mix(in srgb, var(--tag-color, var(--lcoy-primary-medium)) 16%, var(--lcoy-surface))";
+    border-color: ~"color-mix(in srgb, var(--tag-color, var(--lcoy-accent)) 38%, var(--lcoy-border))";
+    background: ~"color-mix(in srgb, var(--tag-color, var(--lcoy-primary-medium)) 14%, var(--lcoy-surface))";
     color: var(--lcoy-primary);
     text-decoration: none;
   }
@@ -547,11 +698,11 @@ td.LcoyCategoryTable-latest {
 .LcoyBoard-latest {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
-  margin-top: 10px;
-  padding: 8px 16px 10px 18px;
+  padding: 11px 20px 13px 22px;
   border-top: 1px solid var(--lcoy-border);
+  background: ~"color-mix(in srgb, var(--lcoy-primary-100) 55%, var(--lcoy-surface))";
   font-size: var(--lcoy-font-down-1);
   line-height: 1.45;
 }
@@ -559,12 +710,54 @@ td.LcoyCategoryTable-latest {
 .LcoyBoard-latestLabel {
   flex: 0 0 auto;
   color: var(--lcoy-primary-medium);
+  letter-spacing: 0.04em;
+}
+
+.LcoyBoard-latestRow {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.LcoyBoard-avatar {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: ~"color-mix(in srgb, var(--tag-color, var(--lcoy-primary-medium)) 16%, var(--lcoy-surface))";
+}
+
+.LcoyBoard-avatarImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.LcoyBoard-avatarInitial {
+  color: var(--tag-color, var(--lcoy-primary-high));
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.LcoyBoard-latestBody {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
 }
 
 .LcoyBoard-latestTitle {
-  min-width: 0;
   overflow: hidden;
-  color: var(--lcoy-primary-high);
+  color: var(--lcoy-primary);
+  font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
 
@@ -574,34 +767,86 @@ td.LcoyCategoryTable-latest {
   }
 }
 
-.LcoyBoard-latestAge,
+.LcoyBoard-latestMeta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--lcoy-primary-medium);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.LcoyBoard-latestAuthor {
+  max-width: 12em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.LcoyBoard-latestDot {
+  opacity: 0.5;
+}
+
 .LcoyBoard-latestNone {
-  flex: 0 0 auto;
-  margin-left: auto;
   color: var(--lcoy-primary-medium);
 }
 
 @media @phone {
+  .LcoyTagsHero {
+    gap: 16px;
+    padding: 20px;
+  }
+
+  .LcoyTagsHero-title {
+    font-size: 1.6rem;
+  }
+
+  .LcoyTagsHero-stats {
+    width: 100%;
+  }
+
+  .LcoyTagsHero-stat {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 4px 10px;
+  }
+
   .LcoyBoard-head {
-    align-items: flex-start;
-    padding: 12px 14px 12px 16px;
+    gap: 12px;
+    padding: 16px 14px 12px 16px;
   }
 
   .LcoyBoard-symbol {
-    width: 36px;
-    height: 36px;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
   }
 
-  .LcoyBoard-count {
-    padding-left: 8px;
+  .LcoyBoard-name {
+    font-size: 1.05rem;
   }
 
-  .LcoyBoard-children {
-    padding: 10px 14px 0 16px;
+  .LcoyBoard-stat {
+    min-width: 50px;
+    padding: 2px 9px;
+
+    strong {
+      font-size: 1rem;
+    }
+  }
+
+  .LcoyBoard-tags {
+    padding: 0 14px 12px 16px;
+  }
+
+  .LcoyBoard-tagsLabel {
+    display: none;
   }
 
   .LcoyBoard-latest {
-    padding: 8px 14px 10px 16px;
+    gap: 8px;
+    padding: 10px 14px 12px 16px;
   }
 }
 
