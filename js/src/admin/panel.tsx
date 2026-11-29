@@ -42,7 +42,6 @@ const ORDER: string[] = [
   'list-visit',
   'top-periods',
   'infinite-scroll',
-  'categories-page',
   // 主题
   'post-style',
   'sticky-avatar',

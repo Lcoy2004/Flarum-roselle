@@ -13,7 +13,7 @@ import classList from 'flarum/common/utils/classList';
 import type Discussion from 'flarum/common/models/Discussion';
 import type Mithril from 'mithril';
 
-import { forumBool, isExtensionEnabled } from './settings';
+import { isExtensionEnabled } from './settings';
 
 export interface LcoyTag {
   id(): string | undefined;
@@ -124,21 +124,9 @@ export function currentTag(): LcoyTag | null {
   return (app as any).currentTag?.() ?? null;
 }
 
-/**
- * 启用 Discourse 的地址后，/categories 是分类页，
- * /tags 是标签页；没有它们时，/tags（来自 flarum/tags）兼任两者。
- */
-export function separateTagsPage(): boolean {
-  return forumBool('lcoyListRoutes', false);
-}
-
-/** 分类页的路由。 */
-export function categoriesRouteName(): string {
-  return separateTagsPage() ? 'lcoy.categories' : 'tags';
-}
-
-export function categoriesUrl(): string {
-  return app.route(categoriesRouteName());
+/** 全部标签（版块）页的地址：只有 flarum/tags 的 /tags。 */
+export function tagsUrl(): string {
+  return app.route('tags');
 }
 
 export function tagUrl(tag: LcoyTag): string {

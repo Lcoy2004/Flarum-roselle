@@ -20,7 +20,7 @@ import type Mithril from 'mithril';
 import LcoySidebar from '../components/LcoySidebar';
 import { forumString } from './settings';
 import { forumBool, isExtensionEnabled, t } from '../utils/settings';
-import { categoriesRouteName, categoriesUrl, currentTag, isTagsEnabled } from '../utils/tags';
+import { currentTag, isTagsEnabled, tagsUrl } from '../utils/tags';
 import { draftCount, draftsOn } from '../features/composer/drafts/fofDrafts';
 
 type HomeTarget = 'index' | 'categories' | 'url';
@@ -52,8 +52,8 @@ function homeLink(): Mithril.Children {
     );
   }
 
-  const href = target === 'categories' ? categoriesUrl() : app.route('index');
-  const active = target === 'categories' ? app.current.get('routeName') === categoriesRouteName() : onIndexWithoutFilter() && !sort;
+  const href = target === 'categories' ? tagsUrl() : app.route('index');
+  const active = target === 'categories' ? app.current.get('routeName') === 'tags' : onIndexWithoutFilter() && !sort;
 
   return (
     <LinkButton href={href} icon="fas fa-house" active={active}>

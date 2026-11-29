@@ -35,7 +35,7 @@ lcoy-roselle:
       sidebar_footer_help: 侧栏底部的按钮：浅色或深色主题、新讨论和键盘快捷键。
       section_sidebar_tags: 标签
       sidebar_categories_label: 标签区域
-      sidebar_categories_help: 主标签，每个带有自己的颜色或图标，以及指向全部标签的链接。
+      sidebar_categories_help: 主标签，每个带有自己的颜色或图标。
       sidebar_tags_label: 二级标签区域
       sidebar_tags_help: 二级标签，以及指向全部标签的链接。
       sidebar_tags_limit_label: 侧栏中的二级标签
@@ -77,11 +77,6 @@ lcoy-roselle:
       list_heat_help: 当数值远高于其它时，将其显示为橙色或红色，类似 Discourse 的热力图。
       list_excerpts_label: 置顶讨论的摘要
       list_excerpts_help: 标题下方显示置顶讨论第一条帖子的开头。
-      section_categories_page: 标签页面
-      categories_layout_label: 布局
-      categories_layout_help: 全部标签页面展示标签的方式。
-      categories_layout_boxes: 盒子：带有颜色、描述和子标签的卡片
-      categories_layout_list: 列表：标签及其最新讨论的表格
       section_topic_map: 讨论信息
       topic_map_help: 首帖下方显示包含创建日期、最后回复、回复数量和参与者的摘要。
       section_topic_timeline: 时间线
@@ -913,7 +908,6 @@ lcoy-roselle:
       label: 主导航
       discussions: 讨论
       tags: 标签
-      categories: 分类
       compose: 发帖
       notifications: 通知
       profile: 我的
@@ -946,7 +940,6 @@ lcoy-roselle:
     hero:
       subcategories: 子标签
     categories:
-      category: 标签
       topics: 讨论
       latest: 最新
       views: 浏览
@@ -1045,7 +1038,6 @@ lcoy-roselle:
       more: 更多
       categories: 标签
       tags: 二级标签
-      all_categories: 全部标签
       all_tags: 全部标签
       recommendations: 推荐
       recommendation_recommended: 推荐

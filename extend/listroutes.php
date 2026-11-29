@@ -15,8 +15,10 @@
  *
  * - /latest、/hot、/top、/new 和 /unread 打开列表（JS 按路由
  *   选择排序方式；预加载的文档是默认列表的文档）；
- * - /categories 打开分类页面（TagsPage 会加载标签）；
  * - /c/<slug>[/<id>] 重定向到 /t/<slug>。
+ *
+ * 标签页只有 /tags 一个地址，由 flarum/tags 提供；不再注册
+ * /categories。
  *
  * 不要留下散落的变量：extend.php 会在自身作用域内 `require` 这个文件。
  */
@@ -40,8 +42,7 @@ return [
         ->route('/hot', 'lcoy.hot', Index::class)
         ->route('/top', 'lcoy.top', Index::class)
         ->route('/new', 'lcoy.new', Index::class)
-        ->route('/unread', 'lcoy.unread', Index::class)
-        ->route('/categories', 'lcoy.categories'),
+        ->route('/unread', 'lcoy.unread', Index::class),
 
     (new Extend\Routes('forum'))
         ->get('/c/{path:.+}', 'lcoy.category_redirect', RedirectCategory::class),

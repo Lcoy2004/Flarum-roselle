@@ -83,9 +83,6 @@ $forumSettings = [
     // 桌面阅读聚焦：滚动后时间线降权。
     'lcoy.reading_focus' => ['lcoyReadingFocus', true, 'boolval'],
 
-    // 分类页
-    'lcoy.categories_layout' => ['lcoyCategoriesLayout', 'boxes', null],
-
     // 主题
     'lcoy.topic_map' => ['lcoyTopicMap', true, 'boolval'],
     'lcoy.topic_event_posts' => ['lcoyTopicEventPosts', true, 'boolval'],

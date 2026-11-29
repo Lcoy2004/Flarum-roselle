@@ -121,8 +121,6 @@ final class PreloadContent
             // `GuidelinesPage` 和 `AboutExtraPage`（同一个规则页面）。
             'lcoy.guidelines', 'lcoy.faq' => [['/lcoy-guidelines', []]],
             'lcoy.about_page' => preg_match('/^(\d+)/', (string) ($params['page'] ?? ''), $match) ? [['/lcoy-about-pages/'.$match[1], []]] : [],
-            // `CategoriesPage` → `app.tagList.load([...])`。
-            'lcoy.categories' => $this->extensions->isEnabled('flarum-tags') ? [['/tags', ['include' => 'children,lastPostedDiscussion,parent']]] : [],
             default => [],
         };
     }

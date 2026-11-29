@@ -23,18 +23,7 @@ import ItemList from 'flarum/common/utils/ItemList';
 import type Mithril from 'mithril';
 
 import { forumBool, t } from '../utils/settings';
-import {
-  categoriesRouteName,
-  categoriesUrl,
-  categorySymbol,
-  childrenOf,
-  currentTag,
-  isTagsEnabled,
-  primaryTags,
-  secondaryTags,
-  tagSymbol,
-  type LcoyTag,
-} from '../utils/tags';
+import { categorySymbol, childrenOf, currentTag, isTagsEnabled, primaryTags, secondaryTags, tagsUrl, tagSymbol, type LcoyTag } from '../utils/tags';
 import { CORE_SORTS, activeSort, sortLabel } from './sorts';
 import SelectKit from '../composer/SelectKit';
 import { currentSortRoute, routeForSort } from './routes';
@@ -266,13 +255,13 @@ export default class ListNavigation extends Component<ListNavigationAttrs> {
       active: current === key,
     }));
 
-    // 在分类内部，Discourse 不显示 "分类" 标签。
+    // 在标签内部，Discourse 不显示 "标签" 标签。
     if (isTagsEnabled() && forumBool('lcoyNavCategoriesLink', true) && !currentTag()) {
       tabs.push({
-        key: 'categories',
+        key: 'tags',
         label: t('nav.categories_link'),
-        href: categoriesUrl(),
-        active: app.current.get('routeName') === categoriesRouteName(),
+        href: tagsUrl(),
+        active: app.current.get('routeName') === 'tags',
       });
     }
 

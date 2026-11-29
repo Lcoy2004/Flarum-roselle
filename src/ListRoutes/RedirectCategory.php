@@ -59,7 +59,11 @@ final class RedirectCategory implements RequestHandlerInterface
         }
 
         $base = rtrim($this->url->to('forum')->base(), '/');
-        $target = $slug === null ? $base.'/categories' : $base.'/t/'.rawurlencode(rawurldecode($slug));
+        // 没有 slug 时回到标签索引；默认路由是标签页时它就是 `/`，
+        // 因此交给路由生成，而不是硬编码某个地址。
+        $target = $slug === null
+            ? $this->url->to('forum')->route('tags')
+            : $base.'/t/'.rawurlencode(rawurldecode($slug));
 
         return new RedirectResponse($target, 301);
     }

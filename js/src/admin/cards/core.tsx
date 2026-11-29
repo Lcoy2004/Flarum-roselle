@@ -281,7 +281,7 @@ const CORE_CARDS: CardDef[] = [
     extensions: TAGS,
     body: () => (
       <>
-        {toggle('sidebar_categories', '标签区域', '主标签，每个带有自己的颜色或图标，以及指向全部标签的链接。')}
+        {toggle('sidebar_categories', '标签区域', '主标签，每个带有自己的颜色或图标。')}
         {when(
           'lcoy.sidebar_categories',
           <AdminSubGroup>
@@ -412,26 +412,6 @@ const CORE_CARDS: CardDef[] = [
     description: help('list_infinite_scroll', '当列表末尾接近屏幕时，下一页会自动加载，如同 Discourse。关闭后，仍保留 Flarum 的「加载更多」按钮。'),
     keywords: '无限滚动 infinite scroll 加载更多 load more 分页 pagination',
     master: 'lcoy.list_infinite_scroll',
-  },
-  {
-    id: 'categories-page',
-    group: 'list',
-    icon: 'fas fa-table-cells-large',
-    title: () => trans(`${KEY}.section_categories_page`, '标签页面'),
-    keywords: '分类 categories 页面 page 盒子 boxes 列表 list 布局 标签',
-    extensions: TAGS,
-    body: () => (
-      <AdminSelect
-        settingKey="lcoy.categories_layout"
-        label={trans(`${KEY}.categories_layout_label`, '布局')}
-        help={trans(`${KEY}.categories_layout_help`, '全部标签页面展示标签的方式。')}
-        options={{
-          boxes: trans(`${KEY}.categories_layout_boxes`, '盒子：带有颜色、描述和子标签的卡片'),
-          list: trans(`${KEY}.categories_layout_list`, '列表：标签及其最新讨论的表格'),
-        }}
-        default="boxes"
-      />
-    ),
   },
 
   // ── 主题 ─────────────────────────────────────────────────────────────────

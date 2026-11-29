@@ -22,7 +22,8 @@
     bottom: 0;
     z-index: var(--zindex-header);
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
     height: calc(var(--lcoy-mobilenav-height) + env(safe-area-inset-bottom, 0px));
     padding: 4px 0 env(safe-area-inset-bottom, 0px);
     box-sizing: border-box;

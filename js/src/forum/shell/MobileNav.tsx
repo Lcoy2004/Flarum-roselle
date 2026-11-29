@@ -40,21 +40,17 @@ export default class MobileNav extends Component {
         href: app.route('index'),
         active: path === '/' || path.startsWith('/?'),
       },
-      tags
-        ? {
-            key: 'tags',
-            icon: 'fas fa-tag',
-            label: t('mobile_nav.tags'),
-            href: app.route('tags'),
-            active: path.startsWith('/tags'),
-          }
-        : {
-            key: 'categories',
-            icon: 'fas fa-layer-group',
-            label: t('mobile_nav.categories'),
-            href: app.route('categories'),
-            active: path.startsWith('/categories'),
-          },
+      ...(tags
+        ? [
+            {
+              key: 'tags',
+              icon: 'fas fa-tag',
+              label: t('mobile_nav.tags'),
+              href: app.route('tags'),
+              active: path.startsWith('/tags'),
+            },
+          ]
+        : []),
       {
         key: 'compose',
         icon: 'fas fa-pen',

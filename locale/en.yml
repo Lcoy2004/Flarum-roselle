@@ -35,7 +35,7 @@ lcoy-roselle:
       sidebar_footer_help: 'The buttons at the bottom of the sidebar: light or dark theme, new discussion and keyboard shortcuts.'
       section_sidebar_tags: Tags
       sidebar_categories_label: Tags section
-      sidebar_categories_help: The primary tags, each with its color or icon, plus the link to all tags.
+      sidebar_categories_help: The primary tags, each with its color or icon.
       sidebar_tags_label: Secondary tags section
       sidebar_tags_help: The secondary tags, plus the link to all tags.
       sidebar_tags_limit_label: Secondary tags in the sidebar
@@ -77,11 +77,6 @@ lcoy-roselle:
       list_heat_help: Paints the counts orange or red when they are well above the rest, like the Discourse heatmap.
       list_excerpts_label: Excerpt of pinned discussions
       list_excerpts_help: Below the title, the start of the first post of pinned discussions.
-      section_categories_page: Tags page
-      categories_layout_label: Layout
-      categories_layout_help: How the page with all tags presents them.
-      categories_layout_boxes: 'Boxes: cards with the color, description and child tags'
-      categories_layout_list: 'List: a table of tags with their latest discussions'
       section_topic_map: Discussion map
       topic_map_help: Below the first post, a summary with the creation date, the last reply, the number of replies and who took part.
       section_topic_timeline: Timeline
@@ -913,7 +908,6 @@ lcoy-roselle:
       label: Main navigation
       discussions: Discussions
       tags: Tags
-      categories: Categories
       compose: Post
       notifications: Notifications
       profile: Profile
@@ -946,7 +940,6 @@ lcoy-roselle:
     hero:
       subcategories: Child tags
     categories:
-      category: Tag
       topics: Discussions
       latest: Latest
       views: views
@@ -1045,7 +1038,6 @@ lcoy-roselle:
       more: More
       categories: Tags
       tags: Secondary tags
-      all_categories: All tags
       all_tags: All tags
       recommendations: Recommended
       recommendation_recommended: Recommended

@@ -17,7 +17,6 @@ import { getCommunityMore, getSidebarPicks, type SidebarSectionName } from '../u
 import { forumBool, forumInt, t } from '../utils/settings';
 import {
   allTags,
-  categoriesUrl,
   categorySymbol,
   currentTag,
   isTagsEnabled,
@@ -25,6 +24,7 @@ import {
   secondaryTags,
   sortTags,
   tagSymbol,
+  tagsUrl,
   tagUrl,
   type LcoyTag,
 } from '../utils/tags';
@@ -219,16 +219,6 @@ export default class LcoySidebar extends IndexSidebar {
   moreItems(): ItemList<Mithril.Children> {
     const items = new ItemList<Mithril.Children>();
 
-    if (isTagsEnabled()) {
-      items.add(
-        'categories',
-        <LinkButton href={categoriesUrl()} icon="fas fa-table-cells-large">
-          {t('sidebar.all_categories')}
-        </LinkButton>,
-        100
-      );
-    }
-
     if (app.session.user) {
       items.add(
         'notifications',
@@ -310,14 +300,6 @@ export default class LcoySidebar extends IndexSidebar {
       items.add(`category${tag.id()}`, this.tagLink(tag, categorySymbol(tag, 'LcoySidebar-linkIcon'), activeRoot === tag), 100 - index);
     });
 
-    items.add(
-      'allCategories',
-      <LinkButton className="LcoySidebar-link--all" href={categoriesUrl()} icon="fas fa-list">
-        {t('sidebar.all_categories')}
-      </LinkButton>,
-      -100
-    );
-
     return items;
   }
 
@@ -335,7 +317,7 @@ export default class LcoySidebar extends IndexSidebar {
     if (tags.length) {
       items.add(
         'allTags',
-        <LinkButton className="LcoySidebar-link--all" href={app.route('tags')} icon="fas fa-list">
+        <LinkButton className="LcoySidebar-link--all" href={tagsUrl()} icon="fas fa-list">
           {t('sidebar.all_tags')}
         </LinkButton>,
         -100
