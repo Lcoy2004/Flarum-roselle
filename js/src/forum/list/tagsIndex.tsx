@@ -16,15 +16,41 @@ import tagCloudView from './tagCloud';
 
 /** 主题列表里预取的参与者（作者在首位，其余按最近发言排序）。 */
 interface BoardParticipant {
+  id?: string;
   displayName?: string | null;
   username?: string;
   avatarUrl?: string | null;
+}
+
+/** 版块「最新」所需的全部字段，按标签算一次供计数与卡片共用。 */
+interface LatestInfo {
+  discussion: Discussion;
+  participants: BoardParticipant[];
+  author: BoardParticipant | null;
+  views: number | null;
+  date: Date | null;
 }
 
 function participantsOf(discussion: Discussion): BoardParticipant[] {
   const participants = discussion.attribute<BoardParticipant[]>('lcoyParticipants');
 
   return Array.isArray(participants) ? participants.filter(Boolean) : [];
+}
+
+function latestInfo(tag: LcoyTag): LatestInfo | null {
+  const discussion = tag.lastPostedDiscussion() as Discussion | null | false | undefined;
+
+  if (!discussion) return null;
+
+  const participants = participantsOf(discussion);
+
+  return {
+    discussion,
+    participants,
+    author: participants[0] || null,
+    views: discussionViews(discussion),
+    date: discussion.lastPostedAt() || null,
+  };
 }
 
 function avatarView(author: BoardParticipant): Mithril.Children {
@@ -42,12 +68,11 @@ function avatarView(author: BoardParticipant): Mithril.Children {
  * 下方是子标签胶囊，最后是最新一条讨论（参与者头像、标题、
  * 作者、回复、浏览、时间）。
  */
-function boardView(tag: LcoyTag, children: LcoyTag[]): Mithril.Children {
-  const latest = tag.lastPostedDiscussion() as Discussion | null | false | undefined;
-  const participants = latest ? participantsOf(latest) : [];
-  const author = participants[0] || null;
-  const views = latest ? discussionViews(latest) : null;
-  const date = latest ? latest.lastPostedAt() : null;
+function boardView(tag: LcoyTag, children: LcoyTag[], latest: LatestInfo | null): Mithril.Children {
+  const participants = latest ? latest.participants : [];
+  const author = latest ? latest.author : null;
+  const views = latest ? latest.views : null;
+  const date = latest ? latest.date : null;
   const color = tag.color();
 
   return (
@@ -108,8 +133,8 @@ function boardView(tag: LcoyTag, children: LcoyTag[]): Mithril.Children {
               ))}
             </span>
             <div className="LcoyBoard-latestBody">
-              <Link className="LcoyBoard-latestTitle" href={app.route.discussion(latest, latest.lastPostNumber() ?? undefined)}>
-                {latest.title()}
+              <Link className="LcoyBoard-latestTitle" href={app.route.discussion(latest.discussion, latest.discussion.lastPostNumber() ?? undefined)}>
+                {latest.discussion.title()}
               </Link>
               <span className="LcoyBoard-latestMeta">
                 {author && <span className="LcoyBoard-latestAuthor">{author.displayName || author.username}</span>}
@@ -118,7 +143,7 @@ function boardView(tag: LcoyTag, children: LcoyTag[]): Mithril.Children {
                     ·
                   </span>
                 )}
-                <span>{t('categories.replies_count', { count: latest.replyCount() })}</span>
+                <span>{t('categories.replies_count', { count: latest.discussion.replyCount() })}</span>
                 {views !== null && views > 0 && (
                   <>
                     <span className="LcoyBoard-latestDot" aria-hidden="true">
@@ -148,6 +173,17 @@ function boardView(tag: LcoyTag, children: LcoyTag[]): Mithril.Children {
   );
 }
 
+/** 论坛属性里的计数；缺失或非法时为 null，便于直接隐藏。 */
+function countAttribute(name: string): number | null {
+  const raw = app.forum.attribute<unknown>(name);
+
+  if (raw === undefined || raw === null) return null;
+
+  const value = Number(raw);
+
+  return Number.isFinite(value) && value >= 0 ? Math.floor(value) : null;
+}
+
 /**
  * 页面只有一层标题，标签在版块内与「其他标签」中各出现一次。
  * 调用方传入的只有根标签：一级标签是版块，其余是二级标签。
@@ -156,10 +192,28 @@ export default function tagsIndexView(tags: LcoyTag[]): Mithril.Children {
   const boards = sortTags(tags.filter((tag) => tag.position() !== null));
   const others = tags.filter((tag) => tag.position() === null).sort((a, b) => b.discussionCount() - a.discussionCount());
 
-  // 每个版块的子标签只排一次，计数与卡片共用。
-  const boardRows = boards.map((tag) => ({ tag, children: childrenOf(tag) }));
+  // 每个版块的子标签与「最新」只算一次，计数与卡片共用。
+  const boardRows = boards.map((tag) => ({ tag, children: childrenOf(tag), latest: latestInfo(tag) }));
+  const otherLatest = others.map((tag) => latestInfo(tag));
   const childCount = boardRows.reduce((count, row) => count + row.children.length, 0);
   const total = boards.length + others.length + childCount;
+
+  // 热度来自已经下发的 lastPostedDiscussion，不再额外请求。
+  const people = new Set<string>();
+  const collect = (latest: LatestInfo | null) => {
+    if (!latest) return;
+
+    for (const participant of latest.participants) {
+      if (participant.id != null) people.add(String(participant.id));
+    }
+  };
+
+  for (const row of boardRows) collect(row.latest);
+  for (const latest of otherLatest) collect(latest);
+
+  const activePeople = people.size;
+  const activeBoards = boardRows.reduce((count, row) => count + (row.tag.discussionCount() > 0 ? 1 : 0), 0);
+  const onlineCount = countAttribute('totalOnlineUsers');
 
   // 全站最近一次发帖：所有版块与「其他标签」里最新的 lastPostedAt。
   const lastActive = boards.concat(others).reduce<Date | null>((latest, tag) => {
@@ -174,12 +228,20 @@ export default function tagsIndexView(tags: LcoyTag[]): Mithril.Children {
         <div className="LcoyTagsHero-copy">
           <h1 className="LcoyTagsHero-title">{t('categories.tags_title')}</h1>
           <p className="LcoyTagsHero-description">{t('categories.tags_index_description')}</p>
-          {lastActive && (
-            <p className="LcoyTagsHero-updated">
-              <span className="LcoyTagsHero-dot" aria-hidden="true" />
-              {t('categories.last_activity')} · <span title={fullDate(lastActive)}>{shortAge(lastActive)}</span>
-            </p>
-          )}
+          <div className="LcoyTagsHero-activity">
+            {onlineCount !== null && onlineCount > 0 && (
+              <span className="LcoyTagsHero-activityItem LcoyTagsHero-activityItem--online">
+                <span className="LcoyTagsHero-liveDot" aria-hidden="true" />
+                {t('categories.online_count', { count: onlineCount })}
+              </span>
+            )}
+            <span className="LcoyTagsHero-activityItem">{t('categories.active_boards', { count: activeBoards, total: boards.length })}</span>
+            {lastActive && (
+              <span className="LcoyTagsHero-activityItem">
+                {t('categories.last_activity')} <span title={fullDate(lastActive)}>{shortAge(lastActive)}</span>
+              </span>
+            )}
+          </div>
         </div>
         <dl className="LcoyTagsHero-stats">
           <div className="LcoyTagsHero-stat">
@@ -190,10 +252,14 @@ export default function tagsIndexView(tags: LcoyTag[]): Mithril.Children {
             <dt>{t('categories.tags')}</dt>
             <dd>{total}</dd>
           </div>
+          <div className="LcoyTagsHero-stat" title={t('categories.active_people_hint')}>
+            <dt>{t('categories.active_people')}</dt>
+            <dd>{activePeople}</dd>
+          </div>
         </dl>
       </header>
 
-      {boardRows.length > 0 && <ul className="LcoyBoards">{boardRows.map(({ tag, children }) => boardView(tag, children))}</ul>}
+      {boardRows.length > 0 && <ul className="LcoyBoards">{boardRows.map(({ tag, children, latest }) => boardView(tag, children, latest))}</ul>}
 
       {others.length > 0 && tagCloudView(others, t('categories.other_tags'))}
 

@@ -955,6 +955,10 @@ lcoy-roselle:
       tags_index_description: 按版块浏览社区内容，或直接进入你感兴趣的标签。
       boards: 版块
       tags: 标签
+      active_people: 近期参与
+      active_people_hint: 来自各版块最新讨论的参与者
+      online_count: '{count} 人在线'
+      active_boards: '{count} / {total} 个版块有讨论'
       subtags: 子标签
       replies_count: '{count, plural, =0 {暂无回复} other {# 条回复}}'
       other_tags: 其他标签

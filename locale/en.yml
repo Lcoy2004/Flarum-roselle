@@ -955,6 +955,10 @@ lcoy-roselle:
       tags_index_description: Browse the community by board, or jump straight into a tag.
       boards: Boards
       tags: Tags
+      active_people: Active people
+      active_people_hint: People in each board's latest discussion
+      online_count: '{count} online'
+      active_boards: '{count} of {total} boards active'
       subtags: Child tags
       replies_count: '{count, plural, =0 {no replies} one {# reply} other {# replies}}'
       other_tags: Other tags

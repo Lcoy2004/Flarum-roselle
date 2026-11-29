@@ -425,22 +425,39 @@ td.LcoyCategoryTable-latest {
   line-height: 1.5;
 }
 
-.LcoyTagsHero-updated {
+// 热度行：在线人数、有讨论的版块、最近更新。项目之间用淡点分隔，
+// 换行时不会留下孤立的圆点。
+.LcoyTagsHero-activity {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 4px 10px;
   margin: 9px 0 0;
   color: var(--lcoy-primary-high);
   font-size: 0.8rem;
-  line-height: 1.4;
+  line-height: 1.5;
 }
 
-.LcoyTagsHero-dot {
+.LcoyTagsHero-activityItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+
+  & + &::before {
+    content: '·';
+    margin-right: 2px;
+    color: var(--lcoy-primary-medium);
+  }
+}
+
+// 在线状态沿用主题在头像上使用的绿色，和帖子里的“在线”一致。
+.LcoyTagsHero-liveDot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--lcoy-accent);
-  box-shadow: 0 0 0 3px ~"color-mix(in srgb, var(--lcoy-accent) 16%, transparent)";
+  background: var(--online-user-circle-color, var(--lcoy-success));
+  box-shadow: 0 0 0 3px ~"color-mix(in srgb, var(--online-user-circle-color, var(--lcoy-success)) 16%, transparent)";
 }
 
 .LcoyTagsHero-stats {
