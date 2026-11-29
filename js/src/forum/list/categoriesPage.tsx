@@ -320,7 +320,7 @@ function boardView(tag: LcoyTag): Mithril.Children {
                   </span>
                 )}
                 <span>{t('categories.replies_count', { count: latest.replyCount() })}</span>
-                {views !== null && (
+                {views !== null && views > 0 && (
                   <>
                     <span className="LcoyBoard-latestDot" aria-hidden="true">
                       ·
@@ -388,12 +388,12 @@ function tagsPageView(tags: LcoyTag[]): Mithril.Children {
         </div>
         <dl className="LcoyTagsHero-stats">
           <div className="LcoyTagsHero-stat">
-            <dd>{boards.length}</dd>
             <dt>{t('categories.boards')}</dt>
+            <dd>{boards.length}</dd>
           </div>
           <div className="LcoyTagsHero-stat">
-            <dd>{total}</dd>
             <dt>{t('categories.tags')}</dt>
+            <dd>{total}</dd>
           </div>
         </dl>
       </header>
