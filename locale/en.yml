@@ -949,6 +949,8 @@ lcoy-roselle:
       category: Tag
       topics: Discussions
       latest: Latest
+      views: views
+      last_activity: Last activity
       tags_title: Tags
       tags_index_description: Browse the community by board, or jump straight into a tag.
       boards: Boards

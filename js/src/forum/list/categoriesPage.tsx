@@ -20,6 +20,8 @@ import type Mithril from 'mithril';
 import { t } from '../utils/settings';
 import { categoryBadge, categorySymbol, isTagsEnabled, separateTagsPage, sortTags, tagSymbol, tagUrl, type LcoyTag } from '../utils/tags';
 import { shortAge, fullDate } from '../utils/dates';
+import { formatViews } from '../utils/views';
+import { discussionViews } from './metrics';
 import ListNavigation from './ListNavigation';
 
 type Layout = 'boxes' | 'list';
@@ -219,10 +221,10 @@ interface BoardParticipant {
   avatarUrl?: string | null;
 }
 
-function latestAuthor(discussion: Discussion): BoardParticipant | null {
+function participantsOf(discussion: Discussion): BoardParticipant[] {
   const participants = discussion.attribute<BoardParticipant[]>('lcoyParticipants');
 
-  return Array.isArray(participants) && participants.length ? participants[0] : null;
+  return Array.isArray(participants) ? participants.filter(Boolean) : [];
 }
 
 function avatarView(author: BoardParticipant): Mithril.Children {
@@ -237,12 +239,15 @@ function avatarView(author: BoardParticipant): Mithril.Children {
 
 /**
  * 传统论坛的“版块”：彩色标识、版块名与简介、主题与子标签计数，
- * 下方是子标签胶囊，最后是最新一条讨论（头像、标题、回复数、时间）。
+ * 下方是子标签胶囊，最后是最新一条讨论（参与者头像、标题、
+ * 作者、回复、浏览、时间）。
  */
 function boardView(tag: LcoyTag): Mithril.Children {
   const children = childrenOf(tag);
   const latest = tag.lastPostedDiscussion() as Discussion | null | false | undefined;
-  const author = latest ? latestAuthor(latest) : null;
+  const participants = latest ? participantsOf(latest) : [];
+  const author = participants[0] || null;
+  const views = latest ? discussionViews(latest) : null;
   const date = latest ? latest.lastPostedAt() : null;
   const color = tag.color();
 
@@ -296,8 +301,12 @@ function boardView(tag: LcoyTag): Mithril.Children {
         <span className="LcoyBoard-latestLabel">{t('categories.latest')}</span>
         {latest ? (
           <div className="LcoyBoard-latestRow">
-            <span className="LcoyBoard-avatar" aria-hidden="true">
-              {author ? avatarView(author) : null}
+            <span className="LcoyBoard-avatars" aria-hidden="true">
+              {participants.slice(0, 3).map((participant, index) => (
+                <span className="LcoyBoard-avatar" style={{ zIndex: 3 - index }}>
+                  {avatarView(participant)}
+                </span>
+              ))}
             </span>
             <div className="LcoyBoard-latestBody">
               <Link className="LcoyBoard-latestTitle" href={app.route.discussion(latest, latest.lastPostNumber() ?? undefined)}>
@@ -311,6 +320,16 @@ function boardView(tag: LcoyTag): Mithril.Children {
                   </span>
                 )}
                 <span>{t('categories.replies_count', { count: latest.replyCount() })}</span>
+                {views !== null && (
+                  <>
+                    <span className="LcoyBoard-latestDot" aria-hidden="true">
+                      ·
+                    </span>
+                    <span className="LcoyBoard-latestViews">
+                      {formatViews(views)} {t('categories.views')}
+                    </span>
+                  </>
+                )}
                 {date && (
                   <>
                     <span className="LcoyBoard-latestDot" aria-hidden="true">
@@ -347,12 +366,25 @@ function tagsPageView(tags: LcoyTag[]): Mithril.Children {
   const childCount = boards.reduce((count, board) => count + childrenOf(board).length, 0);
   const total = boards.length + others.length + childCount;
 
+  // 全站最近一次发帖：所有版块与「其他标签」里最新的 lastPostedAt。
+  const lastActive = boards.concat(others).reduce<Date | null>((latest, tag) => {
+    const date = tag.lastPostedAt();
+
+    return date && (!latest || date > latest) ? date : latest;
+  }, null);
+
   return (
     <div className="LcoyTagsPage">
       <header className="LcoyTagsHero">
         <div className="LcoyTagsHero-copy">
           <h1 className="LcoyTagsHero-title">{t('categories.tags_title')}</h1>
           <p className="LcoyTagsHero-description">{t('categories.tags_index_description')}</p>
+          {lastActive && (
+            <p className="LcoyTagsHero-updated">
+              <span className="LcoyTagsHero-dot" aria-hidden="true" />
+              {t('categories.last_activity')} · <span title={fullDate(lastActive)}>{shortAge(lastActive)}</span>
+            </p>
+          )}
         </div>
         <dl className="LcoyTagsHero-stats">
           <div className="LcoyTagsHero-stat">

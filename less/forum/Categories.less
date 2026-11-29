@@ -424,6 +424,24 @@ td.LcoyCategoryTable-latest {
   line-height: 1.5;
 }
 
+.LcoyTagsHero-updated {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 9px 0 0;
+  color: var(--lcoy-primary-medium);
+  font-size: var(--lcoy-font-down-1);
+  line-height: 1.4;
+}
+
+.LcoyTagsHero-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--lcoy-accent);
+  box-shadow: 0 0 0 3px ~"color-mix(in srgb, var(--lcoy-accent) 16%, transparent)";
+}
+
 .LcoyTagsHero-stats {
   display: flex;
   align-items: stretch;
@@ -473,16 +491,26 @@ td.LcoyCategoryTable-latest {
 //   └                                          ┘
 // ---------------------------------------------------------------------
 .LcoyBoards {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+// 宽屏双列：版块卡片并排，页面横向不再留下大片空白。
+@media (min-width: 1200px) {
+  .LcoyBoards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .LcoyBoard {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
   overflow: hidden;
   border: 1px solid var(--lcoy-border);
   border-radius: 16px;
@@ -700,6 +728,7 @@ td.LcoyCategoryTable-latest {
   align-items: center;
   gap: 10px;
   min-width: 0;
+  margin-top: auto;
   padding: 11px 20px 13px 22px;
   border-top: 1px solid var(--lcoy-border);
   background: ~"color-mix(in srgb, var(--lcoy-primary-100) 55%, var(--lcoy-surface))";
@@ -721,16 +750,29 @@ td.LcoyCategoryTable-latest {
   min-width: 0;
 }
 
-.LcoyBoard-avatar {
+.LcoyBoard-avatars {
   display: inline-flex;
   flex: 0 0 auto;
+  align-items: center;
+  padding-left: 2px;
+}
+
+// 参与者头像叠放：最多三个，像 Discourse 话题行那样略微重叠。
+.LcoyBoard-avatar {
+  position: relative;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 26px;
   height: 26px;
   overflow: hidden;
+  border: 2px solid var(--lcoy-surface);
   border-radius: 50%;
   background: ~"color-mix(in srgb, var(--tag-color, var(--lcoy-primary-medium)) 16%, var(--lcoy-surface))";
+
+  & + & {
+    margin-left: -9px;
+  }
 }
 
 .LcoyBoard-avatarImage {
@@ -847,6 +889,12 @@ td.LcoyCategoryTable-latest {
   .LcoyBoard-latest {
     gap: 8px;
     padding: 10px 14px 12px 16px;
+  }
+
+  // 手机上给标题留空间：浏览量只保留在桌面，头像叠放最多两个。
+  .LcoyBoard-latestViews,
+  .LcoyBoard-avatar:nth-child(3) {
+    display: none;
   }
 }
 

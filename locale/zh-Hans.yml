@@ -949,6 +949,8 @@ lcoy-roselle:
       category: 标签
       topics: 讨论
       latest: 最新
+      views: 浏览
+      last_activity: 最近更新
       tags_title: 标签
       tags_index_description: 按版块浏览社区内容，或直接进入你感兴趣的标签。
       boards: 版块
