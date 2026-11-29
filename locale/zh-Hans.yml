@@ -950,10 +950,10 @@ lcoy-roselle:
       topics: 讨论
       latest: 最新
       tags_title: 二级标签
+      tags_count: 共 {count} 个标签
       tags_sort_by: 排序方式
       tags_sort_count: 数量
       tags_sort_name: 名称
-      tags_all: 全部标签
       tags_none: 暂无二级标签。
     motion:
       link_copied: 链接已复制！

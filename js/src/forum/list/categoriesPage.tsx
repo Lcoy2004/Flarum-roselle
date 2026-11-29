@@ -184,10 +184,10 @@ function listView(categories: LcoyTag[]): Mithril.Children {
   );
 }
 
-function tagsView(labels: LcoyTag[], title = t('categories.tags_title')): Mithril.Children {
+function tagsView(labels: LcoyTag[], title?: string): Mithril.Children {
   return (
     <section className="LcoyTagCloud">
-      <h2 className="LcoyTagCloud-title">{title}</h2>
+      {title && <h2 className="LcoyTagCloud-title">{title}</h2>}
       <ul className="LcoyTagCloud-list">
         {labels.map((tag) => (
           <li className="LcoyTagCloud-item">
@@ -198,9 +198,9 @@ function tagsView(labels: LcoyTag[], title = t('categories.tags_title')): Mithri
               style={tag.color() ? { '--tag-color': tag.color() } : undefined}
             >
               {tagSymbol(tag)}
-              <span>{tag.name()}</span>
+              <span className="LcoyTagCloud-name">{tag.name()}</span>
+              <span className="LcoyTagCloud-count">{tag.discussionCount()}</span>
             </Link>
-            <span className="LcoyTagCloud-count">x {tag.discussionCount()}</span>
           </li>
         ))}
       </ul>
@@ -227,18 +227,29 @@ function sortLink(key: 'count' | 'name', label: string): Mithril.Children {
   );
 }
 
-/** Discourse 的 /tags 页面（`.tags-index`）。 */
+/**
+ * Discourse 的 /tags 页面（`.tags-index`）。
+ *
+ * 只有一层标题：页面标题与右侧的排序开关。标签列表本身不再带
+ * “全部标签”这样的小标题 —— 它与页面标题说的是同一件事，
+ * 左侧栏在 /tags 也不再重复列出这一组标签（见 LcoySidebar）。
+ */
 function tagsPageView(labels: LcoyTag[]): Mithril.Children {
   const sorted = tagSort === 'name' ? labels.slice().sort((a, b) => a.name().localeCompare(b.name(), undefined, { sensitivity: 'base' })) : labels;
 
   return (
     <div className="LcoyTagsPage">
-      <h2 className="LcoyTagsPage-title">{t('categories.tags_title')}</h2>
-      <div className="LcoyTagsPage-sortOptions">
-        {t('categories.tags_sort_by')} {sortLink('count', t('categories.tags_sort_count'))} {sortLink('name', t('categories.tags_sort_name'))}
-      </div>
-      <hr className="LcoyTagsPage-rule" />
-      {sorted.length ? tagsView(sorted, t('categories.tags_all')) : <p className="LcoyTagsPage-empty">{t('categories.tags_none')}</p>}
+      <header className="LcoyTagsPage-header">
+        <div className="LcoyTagsPage-heading">
+          <h1 className="LcoyTagsPage-title">{t('categories.tags_title')}</h1>
+          <p className="LcoyTagsPage-subtitle">{t('categories.tags_count', { count: labels.length })}</p>
+        </div>
+        <div className="LcoyTagsPage-sortOptions" role="group" aria-label={t('categories.tags_sort_by')}>
+          {sortLink('count', t('categories.tags_sort_count'))}
+          {sortLink('name', t('categories.tags_sort_name'))}
+        </div>
+      </header>
+      {sorted.length ? tagsView(sorted) : <p className="LcoyTagsPage-empty">{t('categories.tags_none')}</p>}
     </div>
   );
 }
@@ -295,7 +306,8 @@ export default function installCategoriesPage(): void {
     }
 
     if (labels.length) {
-      items.add('lcoyTags', tagsView(labels), 10);
+      // 分类页上仍需要一个小标题，把二级标签与上方的分类方框分开。
+      items.add('lcoyTags', tagsView(labels, t('categories.tags_title')), 10);
     }
   });
 }

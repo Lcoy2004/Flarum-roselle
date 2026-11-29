@@ -950,10 +950,10 @@ lcoy-roselle:
       topics: Discussions
       latest: Latest
       tags_title: Secondary tags
+      tags_count: '{count, plural, one {# tag} other {# tags}}'
       tags_sort_by: Sort by
       tags_sort_count: count
       tags_sort_name: name
-      tags_all: All Tags
       tags_none: No secondary tags yet.
     motion:
       link_copied: Link copied!
