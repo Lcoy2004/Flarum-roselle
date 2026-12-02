@@ -950,6 +950,9 @@ lcoy-roselle:
       tags: Tags
       hot_boards: Popular boards
       hot_boards_hint: Sorted by discussions
+      latest_discussions: Latest discussions
+      latest_hint: Most recent replies
+      hot_badge: Hot
       more_boards: More boards
       all_boards: All boards
       recent_speakers: Recently active

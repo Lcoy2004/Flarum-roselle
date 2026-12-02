@@ -950,6 +950,9 @@ lcoy-roselle:
       tags: 标签
       hot_boards: 热门版块
       hot_boards_hint: 按讨论数排序
+      latest_discussions: 最新讨论
+      latest_hint: 全站最近回复
+      hot_badge: 热
       more_boards: 更多版块
       all_boards: 全部版块
       recent_speakers: 最近发言
