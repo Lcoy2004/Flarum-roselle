@@ -246,6 +246,86 @@
   }
 }
 
+// 右侧：计数在上，最近发言的头像叠放在下。
+.LcoyTagsHero-aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.LcoyTagsHero-people {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.LcoyTagsHero-peopleStack {
+  display: inline-flex;
+  padding-left: 2px;
+}
+
+.LcoyTagsHero-person {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  overflow: hidden;
+  border: 2px solid var(--lcoy-surface);
+  border-radius: 50%;
+  background: var(--lcoy-primary-100);
+
+  & + & {
+    margin-left: -9px;
+  }
+}
+
+.LcoyTagsHero-peopleLabel {
+  color: var(--lcoy-primary-medium);
+  font-size: var(--lcoy-font-down-1);
+}
+
+// ---------------------------------------------------------------------
+// 版块分组标题（热门版块 / 更多版块）。
+// ---------------------------------------------------------------------
+.LcoyBoardSection + .LcoyBoardSection {
+  margin-top: 24px;
+}
+
+.LcoyBoardSection-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+
+.LcoyBoardSection-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--lcoy-primary);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.LcoyBoardSection-hint {
+  color: var(--lcoy-primary-medium);
+  font-size: var(--lcoy-font-down-1);
+  font-variant-numeric: tabular-nums;
+}
+
+// 热门分组前一枚强调色小方块，和下面的卡片拉开层级。
+.LcoyBoardSection--hot .LcoyBoardSection-title::before {
+  content: '';
+  width: 4px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--lcoy-accent);
+}
+
 // ---------------------------------------------------------------------
 // 版块：传统论坛式的分区卡片。
 //   ┌ 彩色标识  版块名 / 简介            主题数 ┐
@@ -265,6 +345,18 @@
 // 宽屏双列：版块卡片并排，页面横向不再留下大片空白。
 @media (min-width: 1200px) {
   .LcoyBoards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+// 热门版块：宽屏两列并排，卡片比下方列表更宽更高，页面有了重心。
+// 断点放在 1100px：再窄时两列只剩两百多像素，版块名会被压成竖排。
+.LcoyBoards--featured {
+  gap: 14px;
+}
+
+@media (min-width: 1100px) {
+  .LcoyBoards--featured {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -360,9 +452,12 @@
 
 .LcoyBoard-name {
   margin: 0;
+  overflow: hidden;
   font-size: 1.15rem;
   font-weight: 600;
   line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 
   a {
     color: var(--lcoy-primary);
@@ -491,6 +586,20 @@
   font-variant-numeric: tabular-nums;
 }
 
+// 热门卡片里折叠起来的子标签：「+7」，点击进入版块。
+.LcoyBoard-child--more {
+  border-style: dashed;
+  border-color: var(--lcoy-border);
+  background: transparent;
+  color: var(--lcoy-primary-high);
+  font-variant-numeric: tabular-nums;
+
+  &:hover {
+    border-color: var(--lcoy-accent);
+    background: var(--lcoy-hover);
+  }
+}
+
 .LcoyBoard-latest {
   display: flex;
   align-items: center;
@@ -603,6 +712,59 @@
   color: var(--lcoy-primary-high);
 }
 
+// ---------------------------------------------------------------------
+// 热门版块卡片：头部换成版块色的深色底、白字，像 Discourse 的彩色
+// 分类框。相对亮度固定在约 42%，任何标签色上白字都有足够对比。
+// ---------------------------------------------------------------------
+.LcoyBoard--featured {
+  border-color: ~"color-mix(in srgb, var(--tag-color, var(--lcoy-accent)) 32%, var(--lcoy-border))";
+}
+
+.LcoyBoard--featured .LcoyBoard-head {
+  background: linear-gradient(
+    135deg,
+    ~"oklch(from var(--tag-color, var(--lcoy-accent)) 48% calc(c * 0.92) h)",
+    ~"oklch(from var(--tag-color, var(--lcoy-accent)) 38% calc(c * 0.92) h)"
+  );
+}
+
+.LcoyBoard--featured .LcoyBoard-symbol {
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+  color: #fff;
+}
+
+.LcoyBoard--featured .LcoyBoard-name a,
+.LcoyBoard--featured .LcoyBoard-name a:hover {
+  color: #fff;
+}
+
+.LcoyBoard--featured .LcoyBoard-description {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.LcoyBoard--featured .LcoyBoard-stats {
+  border-color: rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.LcoyBoard--featured .LcoyBoard-stat + .LcoyBoard-stat {
+  border-left-color: rgba(255, 255, 255, 0.22);
+}
+
+.LcoyBoard--featured .LcoyBoard-stat strong {
+  color: #fff;
+}
+
+.LcoyBoard--featured .LcoyBoard-stat span {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+// 热门卡片更窄，浏览量让位给标题。
+.LcoyBoard--featured .LcoyBoard-latestViews {
+  display: none;
+}
+
 @media @phone {
   .LcoyTagsHero {
     gap: 16px;
@@ -611,6 +773,11 @@
 
   .LcoyTagsHero-title {
     font-size: 1.6rem;
+  }
+
+  .LcoyTagsHero-aside {
+    align-items: stretch;
+    width: 100%;
   }
 
   .LcoyTagsHero-stats {

@@ -63,19 +63,27 @@ function avatarView(author: BoardParticipant): Mithril.Children {
   return <span className="LcoyBoard-avatarInitial">{name.slice(0, 1).toUpperCase()}</span>;
 }
 
+/** 热门卡片只展示前几个子标签，其余收进「+N」。 */
+const FEATURED_CHILDREN = 4;
+
 /**
  * 传统论坛的“版块”：彩色标识、版块名与简介、主题与子标签计数，
  * 下方是子标签胶囊，最后是最新一条讨论（参与者头像、标题、
  * 作者、回复、浏览、时间）。
+ *
+ * `featured` 为真时是热门版块：头部换成版块色的深色底，
+ * 子标签收窄到四个，视觉上作为页面的重心。
  */
-function boardView(tag: LcoyTag, children: LcoyTag[], latest: LatestInfo | null): Mithril.Children {
+function boardView(tag: LcoyTag, children: LcoyTag[], latest: LatestInfo | null, featured = false): Mithril.Children {
   const participants = latest ? latest.participants : [];
   const author = latest ? latest.author : null;
   const views = latest ? latest.views : null;
   const date = latest ? latest.date : null;
+  const shown = featured ? children.slice(0, FEATURED_CHILDREN) : children;
+  const overflow = children.length - shown.length;
 
   return (
-    <li className="LcoyBoard" style={tagColorStyle(tag)}>
+    <li className={featured ? 'LcoyBoard LcoyBoard--featured' : 'LcoyBoard'} style={tagColorStyle(tag)}>
       <div className="LcoyBoard-head">
         <Link className="LcoyBoard-symbol" href={tagUrl(tag)} tabIndex={-1} aria-hidden="true">
           {categorySymbol(tag)}
@@ -104,13 +112,18 @@ function boardView(tag: LcoyTag, children: LcoyTag[], latest: LatestInfo | null)
         <div className="LcoyBoard-tags">
           <span className="LcoyBoard-tagsLabel">{t('categories.subtags')}</span>
           <div className="LcoyBoard-children">
-            {children.map((child) => (
+            {shown.map((child) => (
               <Link className="LcoyBoard-child" href={tagUrl(child)} title={child.description() || undefined} style={tagColorStyle(child)}>
                 {categorySymbol(child)}
                 <span className="LcoyBoard-childName">{child.name()}</span>
                 <span className="LcoyBoard-childCount">{child.discussionCount()}</span>
               </Link>
             ))}
+            {overflow > 0 && (
+              <Link className="LcoyBoard-child LcoyBoard-child--more" href={tagUrl(tag)}>
+                +{overflow}
+              </Link>
+            )}
           </div>
         </div>
       )}
@@ -181,13 +194,33 @@ export default function tagsIndexView(tags: LcoyTag[]): Mithril.Children {
   const childCount = boardRows.reduce((count, row) => count + row.children.length, 0);
   const total = boards.length + others.length + childCount;
 
+  // 热门版块：讨论最多的两个（只取有讨论的），作为页面的视觉重点；
+  // 其余版块保持管理员的排列。
+  const hotIds = new Set(
+    boardRows
+      .filter((row) => row.tag.discussionCount() > 0)
+      .sort((a, b) => b.tag.discussionCount() - a.tag.discussionCount())
+      .slice(0, 2)
+      .map((row) => row.tag.id())
+  );
+
+  const featured = boardRows.filter((row) => hotIds.has(row.tag.id()));
+  const rest = boardRows.filter((row) => !hotIds.has(row.tag.id()));
+
   // 热度来自已经下发的 lastPostedDiscussion，不再额外请求。
   const people = new Set<string>();
+  const speakers: BoardParticipant[] = [];
   const collect = (latest: LatestInfo | null) => {
     if (!latest) return;
 
     for (const participant of latest.participants) {
-      if (participant.id != null) people.add(String(participant.id));
+      const key = participant.id != null ? String(participant.id) : participant.username;
+
+      if (!key || people.has(key)) continue;
+
+      people.add(key);
+
+      if (speakers.length < 5) speakers.push(participant);
     }
   };
 
@@ -229,23 +262,55 @@ export default function tagsIndexView(tags: LcoyTag[]): Mithril.Children {
             )}
           </div>
         </div>
-        <dl className="LcoyTagsHero-stats">
-          <div className="LcoyTagsHero-stat">
-            <dt>{t('categories.boards')}</dt>
-            <dd>{boards.length}</dd>
-          </div>
-          <div className="LcoyTagsHero-stat">
-            <dt>{t('categories.tags')}</dt>
-            <dd>{total}</dd>
-          </div>
-          <div className="LcoyTagsHero-stat" title={t('categories.active_people_hint')}>
-            <dt>{t('categories.active_people')}</dt>
-            <dd>{activePeople}</dd>
-          </div>
-        </dl>
+        <div className="LcoyTagsHero-aside">
+          <dl className="LcoyTagsHero-stats">
+            <div className="LcoyTagsHero-stat">
+              <dt>{t('categories.boards')}</dt>
+              <dd>{boards.length}</dd>
+            </div>
+            <div className="LcoyTagsHero-stat">
+              <dt>{t('categories.tags')}</dt>
+              <dd>{total}</dd>
+            </div>
+            <div className="LcoyTagsHero-stat" title={t('categories.active_people_hint')}>
+              <dt>{t('categories.active_people')}</dt>
+              <dd>{activePeople}</dd>
+            </div>
+          </dl>
+          {speakers.length > 0 && (
+            <div className="LcoyTagsHero-people">
+              <span className="LcoyTagsHero-peopleStack" aria-hidden="true">
+                {speakers.map((participant, index) => (
+                  <span className="LcoyTagsHero-person" style={{ zIndex: 5 - index }}>
+                    {avatarView(participant)}
+                  </span>
+                ))}
+              </span>
+              <span className="LcoyTagsHero-peopleLabel">{t('categories.recent_speakers')}</span>
+            </div>
+          )}
+        </div>
       </header>
 
-      {boardRows.length > 0 && <ul className="LcoyBoards">{boardRows.map(({ tag, children, latest }) => boardView(tag, children, latest))}</ul>}
+      {featured.length > 0 && (
+        <section className="LcoyBoardSection LcoyBoardSection--hot">
+          <header className="LcoyBoardSection-head">
+            <h2 className="LcoyBoardSection-title">{t('categories.hot_boards')}</h2>
+            <span className="LcoyBoardSection-hint">{t('categories.hot_boards_hint')}</span>
+          </header>
+          <ul className="LcoyBoards LcoyBoards--featured">{featured.map(({ tag, children, latest }) => boardView(tag, children, latest, true))}</ul>
+        </section>
+      )}
+
+      {rest.length > 0 && (
+        <section className="LcoyBoardSection">
+          <header className="LcoyBoardSection-head">
+            <h2 className="LcoyBoardSection-title">{featured.length > 0 ? t('categories.more_boards') : t('categories.all_boards')}</h2>
+            <span className="LcoyBoardSection-hint">{rest.length}</span>
+          </header>
+          <ul className="LcoyBoards">{rest.map(({ tag, children, latest }) => boardView(tag, children, latest))}</ul>
+        </section>
+      )}
 
       {others.length > 0 && tagCloudView(others, t('categories.other_tags'))}
 
