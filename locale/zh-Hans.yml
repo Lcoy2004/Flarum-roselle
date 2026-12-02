@@ -947,9 +947,11 @@ lcoy-roselle:
       tags_index_description: 按版块浏览社区内容，或直接进入你感兴趣的标签。
       boards: 版块
       tags: 标签
-      boards_hint: 按热度排序
-      hot: 热门
-      heat_value: 热度 {value}
+      heat_hint: 火苗越多越活跃
+      heat_high: 火热
+      heat_medium: 活跃
+      heat_low: 冷清
+      heat_none: 暂无动静
       now_discussing: 正在讨论
       now_discussing_hint: 全站最新回复
       recent_speakers: 最近发言

@@ -35,10 +35,8 @@ interface BoardRow {
   tag: LcoyTag;
   children: LcoyTag[];
   latest: LatestInfo | null;
-  /** 0–100，按讨论量与最新讨论的活跃度归一化。 */
-  heat: number;
-  /** 热度最高的两个版块，名称旁显示「热门」。 */
-  hot: boolean;
+  /** 1–3 枚火苗；0 表示近期没有动静。 */
+  level: number;
 }
 
 /** 版块行里最多显示的子标签数，其余收进「+N」。 */
@@ -86,23 +84,47 @@ function participantStack(participants: BoardParticipant[], limit: number): Mith
 }
 
 /**
- * 讨论量为主、最新讨论的回复与参与为辅：总数决定版块的体量，
- * 回复数说明它此刻是否还在被讨论。
+ * 讨论量为主、最新讨论的回复与参与为辅，再乘上新鲜度：
+ * 一个月没人回复的版块，不该和今天还在更新的版块一样「热」。
  */
 function heatOf(row: { tag: LcoyTag; latest: LatestInfo | null }): number {
-  const topics = row.tag.discussionCount();
-  const replies = row.latest ? row.latest.discussion.replyCount() : 0;
-  const people = row.latest ? row.latest.participants.length : 0;
+  if (!row.latest || !row.latest.date) return 0;
 
-  return topics * 10 + replies * 2 + people;
+  const topics = row.tag.discussionCount();
+  const replies = row.latest.discussion.replyCount();
+  const people = row.latest.participants.length;
+  const volume = topics * 10 + replies * 2 + people;
+  const hours = Math.max(0, (Date.now() - row.latest.date.getTime()) / 3_600_000);
+  // 一天内 / 三天内 / 一周内 / 一个月内，之后基本算冷清。
+  const freshness = hours <= 24 ? 1 : hours <= 72 ? 0.8 : hours <= 168 ? 0.6 : hours <= 720 ? 0.35 : 0.15;
+
+  return volume * freshness;
 }
 
 /**
- * 版块：左侧符号，中间名称 / 简介 / 热度条 / 子标签，右侧统计与
+ * 三枚火苗，亮起的数量表示活跃程度；不显示分数，避免变成排行榜。
+ * 颜色从米金到亮橙递进，亮起越多越「火」。
+ */
+function flameView(level: number): Mithril.Children {
+  const label = t(
+    level >= 3 ? 'categories.heat_high' : level === 2 ? 'categories.heat_medium' : level === 1 ? 'categories.heat_low' : 'categories.heat_none'
+  );
+
+  return (
+    <span className="LcoyBoardRow-heat" title={label} aria-label={label} role="img">
+      {[1, 2, 3].map((slot) => (
+        <Icon key={slot} name="fas fa-fire" className={slot <= level ? 'is-on' : undefined} />
+      ))}
+    </span>
+  );
+}
+
+/**
+ * 版块：左侧符号，中间名称与火苗 / 简介 / 子标签，右侧统计与
  * 最后一次发表。桌面表现为一行，窄屏时「最新」落到卡片底部。
  */
 function boardRowView(row: BoardRow): Mithril.Children {
-  const { tag, children, latest, heat, hot } = row;
+  const { tag, children, latest, level } = row;
   const author = latest ? latest.author : null;
   const date = latest ? latest.date : null;
   const shown = children.slice(0, BOARD_CHIPS);
@@ -117,22 +139,10 @@ function boardRowView(row: BoardRow): Mithril.Children {
       <div className="LcoyBoardRow-main">
         <h3 className="LcoyBoardRow-name">
           <Link href={tagUrl(tag)}>{tag.name()}</Link>
-          {hot && (
-            <span className="LcoyBoardRow-hot">
-              <Icon name="fas fa-fire" /> {t('categories.hot')}
-            </span>
-          )}
+          {flameView(level)}
         </h3>
 
         {tag.description() && <p className="LcoyBoardRow-desc">{tag.description()}</p>}
-
-        <div className="LcoyBoardRow-heat" title={t('categories.heat_value', { value: heat })}>
-          <Icon name="fas fa-fire" />
-          <span className="LcoyBoardRow-heatBar">
-            <span style={{ width: `${heat}%` }} />
-          </span>
-          <span className="LcoyBoardRow-heatScore">{heat > 0 ? heat : '–'}</span>
-        </div>
 
         {children.length > 0 && (
           <div className="LcoyBoardRow-chips">
@@ -208,28 +218,20 @@ export default function tagsIndexView(tags: LcoyTag[]): Mithril.Children {
   const boards = sortTags(tags.filter((tag) => tag.position() !== null));
   const others = tags.filter((tag) => tag.position() === null).sort((a, b) => b.discussionCount() - a.discussionCount());
 
-  const boardRows: BoardRow[] = boards.map((tag) => ({ tag, children: childrenOf(tag), latest: latestInfo(tag), heat: 0, hot: false }));
+  const boardRows: BoardRow[] = boards.map((tag) => ({ tag, children: childrenOf(tag), latest: latestInfo(tag), level: 0 }));
   const otherLatest = others.map((tag) => latestInfo(tag));
   const childCount = boardRows.reduce((count, row) => count + row.children.length, 0);
   const total = boards.length + others.length + childCount;
 
-  // 归一化热度：开平方让中小版块之间的差距看得出来，
-  // 否则 15 帖的版块在 112 帖旁边只剩一条细线。
+  // 相对热度分三档：不改变版块顺序，只用火苗表达谁更活跃。
   let maxHeat = 1;
 
   for (const row of boardRows) maxHeat = Math.max(maxHeat, heatOf(row));
 
   for (const row of boardRows) {
     const ratio = heatOf(row) / maxHeat;
-    row.heat = ratio > 0 ? Math.round(Math.sqrt(ratio) * 100) : 0;
+    row.level = ratio >= 0.7 ? 3 : ratio >= 0.25 ? 2 : ratio > 0 ? 1 : 0;
   }
-
-  // 热度优先，同热度保持管理员的排列；前两名标为「热门」。
-  const ranked = boardRows.slice().sort((a, b) => b.heat - a.heat);
-
-  ranked.forEach((row, index) => {
-    row.hot = index < 2 && row.heat > 0;
-  });
 
   // 正在讨论：各版块「最后发表」里去重后最新的三条，不额外请求。
   const seen = new Set<string>();
@@ -355,13 +357,13 @@ export default function tagsIndexView(tags: LcoyTag[]): Mithril.Children {
         </section>
       )}
 
-      {ranked.length > 0 && (
+      {boards.length > 0 && (
         <section className="LcoyBoardList-section">
           <header className="LcoyBoardList-head">
             <h2 className="LcoyBoardList-title">{t('categories.boards')}</h2>
-            <span className="LcoyBoardList-hint">{t('categories.boards_hint')}</span>
+            <span className="LcoyBoardList-hint">{t('categories.heat_hint')}</span>
           </header>
-          <ul className="LcoyBoardList">{ranked.map((row) => boardRowView(row))}</ul>
+          <ul className="LcoyBoardList">{boardRows.map((row) => boardRowView(row))}</ul>
         </section>
       )}
 

@@ -947,9 +947,11 @@ lcoy-roselle:
       tags_index_description: Browse the community by board, or jump straight into a tag.
       boards: Boards
       tags: Tags
-      boards_hint: Sorted by activity
-      hot: Hot
-      heat_value: Heat {value}
+      heat_hint: More flames, more activity
+      heat_high: Hot
+      heat_medium: Active
+      heat_low: Quiet
+      heat_none: No recent activity
       now_discussing: Live discussions
       now_discussing_hint: Latest replies across the forum
       recent_speakers: Recently active

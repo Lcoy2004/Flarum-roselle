@@ -584,8 +584,11 @@
   white-space: nowrap;
 
   a {
+    min-width: 0;
+    overflow: hidden;
     color: var(--lcoy-primary);
     text-decoration: none;
+    text-overflow: ellipsis;
 
     &:hover {
       color: var(--lcoy-accent);
@@ -593,20 +596,37 @@
   }
 }
 
-// 「热门」= 热度达到 80% 的版块。
-.LcoyBoardRow-hot {
+// 热度：三枚火苗，亮起的数量表示活跃程度。不显示分数，避免排名感。
+.LcoyBoardRow-heat {
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: 3px;
-  padding: 1px 7px 1px 6px;
-  border-radius: 999px;
-  background: ~"color-mix(in srgb, var(--lcoy-heat-high) 14%, transparent)";
-  color: var(--lcoy-heat-high);
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  line-height: 1.6;
+  gap: 1px;
+  color: var(--lcoy-primary-medium);
+  font-size: 0.72rem;
+  line-height: 1;
+
+  .icon {
+    opacity: 0.16;
+    transition: opacity var(--lcoy-duration) var(--lcoy-ease);
+  }
+
+  .icon.is-on {
+    opacity: 1;
+  }
+
+  // 亮起的三枚从米金过渡到亮橙，越靠右越「火」。
+  .icon.is-on:nth-child(1) {
+    color: var(--lcoy-heat-low);
+  }
+
+  .icon.is-on:nth-child(2) {
+    color: var(--lcoy-heat-med);
+  }
+
+  .icon.is-on:nth-child(3) {
+    color: var(--lcoy-heat-high);
+  }
 }
 
 .LcoyBoardRow-desc {
@@ -620,41 +640,6 @@
   font-size: var(--lcoy-font-down-1);
   line-height: 1.5;
   overflow-wrap: anywhere;
-}
-
-// 热度条：长度即相对热度，颜色取自 Discourse 的 heatmap 令牌。
-.LcoyBoardRow-heat {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 6px;
-  color: var(--lcoy-heat-high);
-  font-size: 0.72rem;
-  line-height: 1;
-
-  > .icon {
-    font-size: 0.8em;
-  }
-}
-
-.LcoyBoardRow-heatBar {
-  width: 96px;
-  height: 4px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: var(--lcoy-primary-100);
-
-  > span {
-    display: block;
-    height: 100%;
-    border-radius: inherit;
-    background: linear-gradient(90deg, var(--lcoy-heat-med), var(--lcoy-heat-high));
-  }
-}
-
-.LcoyBoardRow-heatScore {
-  color: var(--lcoy-primary-medium);
-  font-variant-numeric: tabular-nums;
 }
 
 .LcoyBoardRow-chips {
@@ -873,6 +858,7 @@
 
   .LcoyBoardRow-stats {
     order: 3;
+    flex: 1 1 100%;
     margin-left: 52px;
 
     > div {
@@ -888,10 +874,6 @@
   .LcoyBoardRow-latest {
     order: 4;
     flex: 1 1 100%;
-  }
-
-  .LcoyBoardRow-heatBar {
-    width: 72px;
   }
 
   .LcoyNow-list {
