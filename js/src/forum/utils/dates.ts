@@ -6,6 +6,8 @@
  */
 import app from 'flarum/forum/app';
 
+import { cachedDateTimeFormat } from './intl';
+
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
@@ -17,34 +19,9 @@ function activeLocale(): string {
   return (app.data as any).locale || document.documentElement.lang || 'en';
 }
 
-/**
- * 每种语言+格式一个 Intl.DateTimeFormat：每次调用都新建很
- * 昂贵，而这些日期会在每个绘制的帖子和滚动的每一帧中
- * 格式化（时间线的标签）。
- */
-const formatters = new Map<string, Intl.DateTimeFormat>();
-
-function formatterFor(locale: string, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
-  const key = `${locale}|${JSON.stringify(options)}`;
-  let formatter = formatters.get(key);
-
-  if (!formatter) {
-    try {
-      formatter = new Intl.DateTimeFormat(locale, options);
-    } catch {
-      // 浏览器不认识的语言代码：使用系统格式。
-      formatter = new Intl.DateTimeFormat(undefined, options);
-    }
-
-    formatters.set(key, formatter);
-  }
-
-  return formatter;
-}
-
 export function formatWith(date: Date, options: Intl.DateTimeFormatOptions): string {
   try {
-    return formatterFor(activeLocale(), options).format(date);
+    return cachedDateTimeFormat(activeLocale(), options).format(date);
   } catch {
     return date.toLocaleDateString(undefined, options);
   }

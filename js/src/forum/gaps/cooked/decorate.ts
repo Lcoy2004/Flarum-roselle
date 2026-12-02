@@ -16,6 +16,7 @@ import CommentPost from 'flarum/forum/components/CommentPost';
 
 import { gaps } from '../settings';
 import { t } from '../../utils/settings';
+import { cachedDateTimeFormat } from '../../utils/intl';
 import { copyText } from '../../utils/clipboard';
 
 const DONE = 'lcoyDecorated';
@@ -229,7 +230,7 @@ function zonedToDate(date: string, time: string, zone: string): Date | null {
 
   try {
     // 该时刻请求时区与 UTC 的差值（含夏令时）。
-    const parts = new Intl.DateTimeFormat('en-US', {
+    const parts = cachedDateTimeFormat('en-US', {
       timeZone: zone,
       hourCycle: 'h23',
       year: 'numeric',
@@ -269,7 +270,7 @@ function decorateLocalDates(body: HTMLElement): void {
     span.classList.add('LcoyLocalDate');
     span.title = [span.textContent || '', zone].filter(Boolean).join(': ');
     span.innerHTML = '<i aria-hidden="true" class="icon fas fa-globe"></i> ';
-    span.appendChild(document.createTextNode(new Intl.DateTimeFormat(locale, options).format(moment)));
+    span.appendChild(document.createTextNode(cachedDateTimeFormat(locale, options).format(moment)));
   });
 }
 

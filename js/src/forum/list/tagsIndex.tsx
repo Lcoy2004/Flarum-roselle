@@ -120,6 +120,26 @@ function flameView(level: number): Mithril.Children {
 }
 
 /**
+ * 轮播滚出屏幕后暂停动画，回到可见区域再继续：省下不可见时的合成开销。
+ * 观察器挂在 section 上，移除时一并断开。
+ */
+function watchMarquee(section: HTMLElement): void {
+  if (typeof IntersectionObserver === 'undefined') return;
+
+  const observer = new IntersectionObserver((entries) => {
+    section.classList.toggle('LcoyNow--offscreen', !entries.some((entry) => entry.isIntersecting));
+  });
+
+  observer.observe(section);
+  (section as any).lcoyMarqueeObserver = observer;
+}
+
+function unwatchMarquee(section: HTMLElement): void {
+  (section as any).lcoyMarqueeObserver?.disconnect();
+  delete (section as any).lcoyMarqueeObserver;
+}
+
+/**
  * 版块：左侧符号，中间名称与火苗 / 简介 / 子标签，右侧统计与
  * 最后一次发表。桌面表现为一行，窄屏时「最新」落到卡片底部。
  */
@@ -224,14 +244,16 @@ export default function tagsIndexView(tags: LcoyTag[]): Mithril.Children {
   const total = boards.length + others.length + childCount;
 
   // 相对热度分三档：不改变版块顺序，只用火苗表达谁更活跃。
+  // 每行只算一次，避免同一份讨论量在归一化时重复读取。
+  const heats = boardRows.map((row) => heatOf(row));
   let maxHeat = 1;
 
-  for (const row of boardRows) maxHeat = Math.max(maxHeat, heatOf(row));
+  for (const heat of heats) maxHeat = Math.max(maxHeat, heat);
 
-  for (const row of boardRows) {
-    const ratio = heatOf(row) / maxHeat;
+  boardRows.forEach((row, index) => {
+    const ratio = heats[index] / maxHeat;
     row.level = ratio >= 0.7 ? 3 : ratio >= 0.25 ? 2 : ratio > 0 ? 1 : 0;
-  }
+  });
 
   // 正在讨论：各版块「最后发表」里去重后最新的三条，不额外请求。
   const seen = new Set<string>();
@@ -363,7 +385,15 @@ export default function tagsIndexView(tags: LcoyTag[]): Mithril.Children {
       </header>
 
       {latestThreads.length > 0 && (
-        <section className={marquee ? 'LcoyNow LcoyNow--marquee' : 'LcoyNow'}>
+        <section
+          className={marquee ? 'LcoyNow LcoyNow--marquee' : 'LcoyNow'}
+          {...(marquee
+            ? {
+                oncreate: (vnode: any) => watchMarquee(vnode.dom as HTMLElement),
+                onremove: (vnode: any) => unwatchMarquee(vnode.dom as HTMLElement),
+              }
+            : {})}
+        >
           <header className="LcoyNow-head">
             <h2 className="LcoyNow-title">
               <span className="LcoyNow-live" aria-hidden="true" />

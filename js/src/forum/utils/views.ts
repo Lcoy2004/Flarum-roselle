@@ -15,6 +15,7 @@ import app from 'flarum/forum/app';
 import type Mithril from 'mithril';
 
 import { forumInt, t } from './settings';
+import { cachedNumberFormat } from './intl';
 
 export type ViewsHeat = 'low' | 'med' | 'high' | null;
 
@@ -32,7 +33,7 @@ function locale(): string {
 /** Discourse 的 `I18n.toNumber(value, { precision })`：固定小数位，使用语言的分隔符。 */
 export function localNumber(value: number, precision = 0): string {
   try {
-    return new Intl.NumberFormat(locale(), { minimumFractionDigits: precision, maximumFractionDigits: precision }).format(value);
+    return cachedNumberFormat(locale(), { minimumFractionDigits: precision, maximumFractionDigits: precision }).format(value);
   } catch {
     return value.toFixed(precision);
   }
@@ -86,11 +87,27 @@ function heatThreshold(attribute: string, fallback: number): number {
   return value > 0 ? value : fallback;
 }
 
+interface HeatThresholds {
+  low: number;
+  medium: number;
+  high: number;
+}
+
+// 设置在一次会话中不会变化：列表每次重绘都会调用 viewsHeat，
+// 缓存三个区间，避免每一行都做三次属性查找。
+let thresholds: HeatThresholds | null = null;
+
+function heatThresholds(): HeatThresholds {
+  return (thresholds ??= {
+    low: heatThreshold('lcoyTopicViewsHeatLow', VIEWS_HEAT_DEFAULTS.low),
+    medium: heatThreshold('lcoyTopicViewsHeatMedium', VIEWS_HEAT_DEFAULTS.medium),
+    high: heatThreshold('lcoyTopicViewsHeatHigh', VIEWS_HEAT_DEFAULTS.high),
+  });
+}
+
 /** Discourse Topic 模型的 `viewsHeat`，使用后台的区间。 */
 export function viewsHeat(count: number): ViewsHeat {
-  const low = heatThreshold('lcoyTopicViewsHeatLow', VIEWS_HEAT_DEFAULTS.low);
-  const medium = heatThreshold('lcoyTopicViewsHeatMedium', VIEWS_HEAT_DEFAULTS.medium);
-  const high = heatThreshold('lcoyTopicViewsHeatHigh', VIEWS_HEAT_DEFAULTS.high);
+  const { low, medium, high } = heatThresholds();
 
   if (count >= high) return 'high';
   if (count >= medium) return 'med';
