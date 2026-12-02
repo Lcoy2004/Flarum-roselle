@@ -1,6 +1,6 @@
 {
   "name": "@lcoy/roselle",
-  "version": "2.15.2",
+  "version": "2.16.0",
   "private": true,
   "prettier": "@flarum/prettier-config",
   "devDependencies": {
