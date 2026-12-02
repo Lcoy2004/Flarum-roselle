@@ -954,7 +954,6 @@ lcoy-roselle:
       heat_none: 暂无动静
       now_discussing: 正在讨论
       now_discussing_hint: 全站最新回复
-      recent_speakers: 最近发言
       active_people: 近期参与
       active_people_hint: 来自各版块最新讨论的参与者
       online_count: '{count} 人在线'

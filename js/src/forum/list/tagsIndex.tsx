@@ -280,9 +280,8 @@ export default function tagsIndexView(tags: LcoyTag[]): Mithril.Children {
   // 轮播最多放 8 条：各版块最后发表里最新的几条，足够看出全站在聊什么。
   const latestThreads = nowDiscussing.slice(0, 8);
 
-  // 概览：参与者去重，前五个头像。
+  // 概览：参与者去重后计数，只用于右侧的「近期参与」数字。
   const people = new Set<string>();
-  const speakers: BoardParticipant[] = [];
 
   for (const entry of nowDiscussing) {
     for (const person of entry.info.participants) {
@@ -291,8 +290,6 @@ export default function tagsIndexView(tags: LcoyTag[]): Mithril.Children {
       if (!key || people.has(key)) continue;
 
       people.add(key);
-
-      if (speakers.length < 5) speakers.push(person);
     }
   }
 
@@ -377,13 +374,8 @@ export default function tagsIndexView(tags: LcoyTag[]): Mithril.Children {
               <dd>{people.size}</dd>
             </div>
           </dl>
-          {speakers.length > 0 && (
-            <div className="LcoyTagsHero-people">
-              {participantStack(speakers, 5)}
-              <span className="LcoyTagsHero-peopleLabel">{t('categories.recent_speakers')}</span>
-            </div>
-          )}
-        </div>
+          <span className="LcoyTagsHero-pattern" aria-hidden="true" />
+        </div>{' '}
       </header>
 
       {latestThreads.length > 0 && (
