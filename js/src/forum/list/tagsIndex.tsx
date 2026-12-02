@@ -253,7 +253,8 @@ export default function tagsIndexView(tags: LcoyTag[]): Mithril.Children {
 
   nowDiscussing.sort((a, b) => (b.info.date as Date).getTime() - (a.info.date as Date).getTime());
 
-  const latestThreads = nowDiscussing.slice(0, 3);
+  // 轮播最多放 8 条：各版块最后发表里最新的几条，足够看出全站在聊什么。
+  const latestThreads = nowDiscussing.slice(0, 8);
 
   // 概览：参与者去重，前五个头像。
   const people = new Set<string>();
@@ -274,6 +275,47 @@ export default function tagsIndexView(tags: LcoyTag[]): Mithril.Children {
   const activeBoards = boardRows.reduce((count, row) => count + (row.tag.discussionCount() > 0 ? 1 : 0), 0);
   const onlineCount = forumInt('totalOnlineUsers', 0);
   const lastActive = nowDiscussing.length ? nowDiscussing[0].info.date : null;
+
+  // 标题按所属版块的热度上色，和版块列表里的火苗级别一致。
+  const levelByTag = new Map<string, number>();
+
+  for (const row of boardRows) levelByTag.set(String(row.tag.id()), row.level);
+
+  const nowItemView = (entry: { board: LcoyTag; info: LatestInfo }, duplicate: boolean) => {
+    const { board, info } = entry;
+    const level = levelByTag.get(String(board.id())) || 0;
+
+    return (
+      <li className={level ? `LcoyNow-item LcoyNow-item--heat${level}` : 'LcoyNow-item'} style={tagColorStyle(board)}>
+        <Link className="LcoyNow-board" href={tagUrl(board)} tabIndex={duplicate ? -1 : undefined}>
+          {categorySymbol(board)}
+          <span>{board.name()}</span>
+        </Link>
+        <Link
+          className="LcoyNow-thread"
+          href={app.route.discussion(info.discussion, info.discussion.lastPostNumber() ?? undefined)}
+          tabIndex={duplicate ? -1 : undefined}
+        >
+          {info.discussion.title()}
+        </Link>
+        <span className="LcoyNow-meta">
+          {participantStack(info.participants, 3)}
+          <span>{t('categories.replies_count', { count: info.discussion.replyCount() })}</span>
+          {info.date && (
+            <>
+              <span className="LcoyNow-dot" aria-hidden="true">
+                ·
+              </span>
+              <span title={fullDate(info.date)}>{shortAge(info.date)}</span>
+            </>
+          )}
+        </span>
+      </li>
+    );
+  };
+
+  // 超过三张卡片才轮播：不足三张时静态排开，避免重复列表显得空。
+  const marquee = latestThreads.length > 3;
 
   return (
     <div className="LcoyTagsPage">
@@ -321,7 +363,7 @@ export default function tagsIndexView(tags: LcoyTag[]): Mithril.Children {
       </header>
 
       {latestThreads.length > 0 && (
-        <section className="LcoyNow">
+        <section className={marquee ? 'LcoyNow LcoyNow--marquee' : 'LcoyNow'}>
           <header className="LcoyNow-head">
             <h2 className="LcoyNow-title">
               <span className="LcoyNow-live" aria-hidden="true" />
@@ -329,31 +371,19 @@ export default function tagsIndexView(tags: LcoyTag[]): Mithril.Children {
             </h2>
             <span className="LcoyNow-hint">{t('categories.now_discussing_hint')}</span>
           </header>
-          <ul className="LcoyNow-list">
-            {latestThreads.map(({ board, info }) => (
-              <li className="LcoyNow-item" style={tagColorStyle(board)}>
-                <Link className="LcoyNow-board" href={tagUrl(board)}>
-                  {categorySymbol(board)}
-                  <span>{board.name()}</span>
-                </Link>
-                <Link className="LcoyNow-thread" href={app.route.discussion(info.discussion, info.discussion.lastPostNumber() ?? undefined)}>
-                  {info.discussion.title()}
-                </Link>
-                <span className="LcoyNow-meta">
-                  {participantStack(info.participants, 3)}
-                  <span>{t('categories.replies_count', { count: info.discussion.replyCount() })}</span>
-                  {info.date && (
-                    <>
-                      <span className="LcoyNow-dot" aria-hidden="true">
-                        ·
-                      </span>
-                      <span title={fullDate(info.date)}>{shortAge(info.date)}</span>
-                    </>
-                  )}
-                </span>
-              </li>
-            ))}
-          </ul>
+
+          {marquee ? (
+            <div className="LcoyNow-viewport">
+              <div className="LcoyNow-track" style={{ animationDuration: `${Math.max(24, latestThreads.length * 8)}s` }}>
+                <ul className="LcoyNow-list">{latestThreads.map((entry) => nowItemView(entry, false))}</ul>
+                <ul className="LcoyNow-list" aria-hidden="true">
+                  {latestThreads.map((entry) => nowItemView(entry, true))}
+                </ul>
+              </div>
+            </div>
+          ) : (
+            <ul className="LcoyNow-list">{latestThreads.map((entry) => nowItemView(entry, false))}</ul>
+          )}
         </section>
       )}
 

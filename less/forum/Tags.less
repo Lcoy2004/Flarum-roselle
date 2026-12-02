@@ -313,7 +313,7 @@
 }
 
 // ---------------------------------------------------------------------
-// 正在讨论：全站最新的三条回复。
+// 正在讨论：全站最新的几条回复；超过三张时横向无缝轮播。
 // ---------------------------------------------------------------------
 .LcoyNow {
   margin: 0 0 24px;
@@ -421,7 +421,7 @@
   -webkit-line-clamp: 2;
   line-clamp: 2;
   overflow: hidden;
-  color: var(--lcoy-primary);
+  color: var(--lcoy-now-title, var(--lcoy-primary));
   font-size: 0.95rem;
   font-weight: 500;
   line-height: 1.45;
@@ -429,9 +429,22 @@
   overflow-wrap: anywhere;
 
   &:hover {
-    color: var(--lcoy-accent);
+    color: var(--lcoy-now-title, var(--lcoy-accent));
     text-decoration: none;
   }
+}
+
+// 标题按所属版块的热度上色：与火苗同级同色，混入正文色保证对比度。
+.LcoyNow-item--heat1 {
+  --lcoy-now-title: ~"color-mix(in srgb, var(--lcoy-heat-low) 70%, var(--lcoy-primary))";
+}
+
+.LcoyNow-item--heat2 {
+  --lcoy-now-title: ~"color-mix(in srgb, var(--lcoy-heat-med) 70%, var(--lcoy-primary))";
+}
+
+.LcoyNow-item--heat3 {
+  --lcoy-now-title: ~"color-mix(in srgb, var(--lcoy-heat-high) 70%, var(--lcoy-primary))";
 }
 
 .LcoyNow-meta {
@@ -452,6 +465,71 @@
 
 .LcoyNow-dot {
   opacity: 0.5;
+}
+
+// ---------------------------------------------------------------------
+// 横向无缝轮播：只复制一份列表，用 transform 循环；悬停 / 聚焦 / 触摸时暂停。
+// 纯 CSS 合成层动画，不跑定时器，也不额外请求数据。
+// ---------------------------------------------------------------------
+.LcoyNow--marquee {
+  .LcoyNow-viewport {
+    margin: 0 -2px;
+    padding: 2px;
+    overflow: hidden;
+  }
+
+  .LcoyNow-track {
+    display: flex;
+    width: max-content;
+    animation: lcoyNowScroll linear infinite;
+    will-change: transform;
+  }
+
+  .LcoyNow-track:hover,
+  .LcoyNow-track:focus-within,
+  .LcoyNow-track:active {
+    animation-play-state: paused;
+  }
+
+  .LcoyNow-list {
+    display: flex;
+    flex: 0 0 auto;
+    grid-template-columns: none;
+    gap: 10px;
+    // 尾部留出与卡片间距等宽的空白，-50% 正好接上第一组。
+    padding-right: 10px;
+  }
+
+  .LcoyNow-item {
+    flex: 0 0 clamp(260px, 32vw, 320px);
+  }
+}
+
+@keyframes lcoyNowScroll {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+// 关闭动效时改为手动横向滑动，并隐藏用于循环的副本。
+@media (prefers-reduced-motion: reduce) {
+  .LcoyNow--marquee {
+    .LcoyNow-track {
+      animation: none;
+    }
+
+    .LcoyNow-viewport {
+      overflow-x: auto;
+    }
+
+    .LcoyNow-list[aria-hidden='true'] {
+      display: none;
+    }
+  }
 }
 
 // ---------------------------------------------------------------------
