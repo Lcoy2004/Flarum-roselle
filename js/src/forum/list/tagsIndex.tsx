@@ -217,7 +217,9 @@ function boardRowView(row: BoardRow): Mithril.Children {
                   <span className="LcoyBoardRow-dot" aria-hidden="true">
                     ·
                   </span>
-                  <span title={fullDate(date)}>{shortAge(date)}</span>
+                  <span className="LcoyBoardRow-time" title={fullDate(date)}>
+                    {shortAge(date)}
+                  </span>
                 </>
               )}
             </span>

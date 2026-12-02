@@ -879,6 +879,13 @@
   opacity: 0.5;
 }
 
+// 最新参与时间：与火苗同源的橙色，作为版块行里唯一的强调色。
+// 混入正文色，浅色主题下也能保持可读的对比度。
+.LcoyBoardRow-time {
+  color: ~"color-mix(in srgb, var(--lcoy-heat-high) 72%, var(--lcoy-primary))";
+  font-weight: 500;
+}
+
 .LcoyBoardRow-empty {
   color: var(--lcoy-primary-medium);
   font-size: var(--lcoy-font-down-1);
