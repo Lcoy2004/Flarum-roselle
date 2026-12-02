@@ -195,12 +195,6 @@
   }
 }
 
-// 一周内有新回复时，横幅里的时间点亮成强调色。
-.LcoyTagsHero-age--fresh {
-  color: var(--lcoy-accent);
-  font-weight: 600;
-}
-
 // 在线状态沿用主题在头像上使用的绿色，和帖子里的“在线”一致。
 .LcoyTagsHero-liveDot {
   width: 6px;
@@ -266,25 +260,10 @@
   gap: 8px;
 }
 
-.LcoyTagsHero-peopleStack {
-  display: inline-flex;
-  padding-left: 2px;
-}
-
-.LcoyTagsHero-person {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+// 概览里的头像比「最新」行稍大。
+.LcoyTagsHero-people .LcoyAvatar {
   width: 28px;
   height: 28px;
-  overflow: hidden;
-  border: 2px solid var(--lcoy-surface);
-  border-radius: 50%;
-  background: var(--lcoy-primary-100);
-
-  & + & {
-    margin-left: -9px;
-  }
 }
 
 .LcoyTagsHero-peopleLabel {
@@ -293,99 +272,136 @@
 }
 
 // ---------------------------------------------------------------------
-// 最新讨论：一排小卡片，版块色标 + 标题 + 参与者 + 回复 + 时间。
-// 标题与时间都用强调色，页面第一屏就有“正在发生”的感觉。
+// 头像叠放（概览与最新行共用）。
 // ---------------------------------------------------------------------
-.LcoyLatest {
+.LcoyAvatarStack {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  padding-left: 2px;
+}
+
+.LcoyAvatar {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  overflow: hidden;
+  border: 2px solid var(--lcoy-surface);
+  border-radius: 50%;
+  background: ~"color-mix(in srgb, var(--tag-color, var(--lcoy-primary-medium)) 16%, var(--lcoy-surface))";
+
+  .LcoyAvatarStack & + & {
+    margin-left: -8px;
+  }
+}
+
+.LcoyAvatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.LcoyAvatar-initial {
+  color: var(--lcoy-primary-high);
+  font-size: 0.66rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+// ---------------------------------------------------------------------
+// 正在讨论：全站最新的三条回复。
+// ---------------------------------------------------------------------
+.LcoyNow {
   margin: 0 0 24px;
 }
 
-// 标题前的呼吸点：绿色圆点向外扩散，只在减少动画偏好关闭时播放。
-.LcoyLatest-pulse {
+.LcoyNow-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+
+.LcoyNow-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--lcoy-primary);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.LcoyNow-live {
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: var(--online-user-circle-color, var(--lcoy-success));
-  animation: lcoy-live-pulse 2.4s ease-out infinite;
+  box-shadow: 0 0 0 3px ~"color-mix(in srgb, var(--online-user-circle-color, var(--lcoy-success)) 18%, transparent)";
 }
 
-@keyframes lcoy-live-pulse {
-  0% {
-    box-shadow: 0 0 0 0 ~"color-mix(in srgb, var(--online-user-circle-color, var(--lcoy-success)) 55%, transparent)";
-  }
-
-  70% {
-    box-shadow: 0 0 0 7px transparent;
-  }
-
-  100% {
-    box-shadow: 0 0 0 0 transparent;
-  }
+.LcoyNow-hint {
+  color: var(--lcoy-primary-medium);
+  font-size: var(--lcoy-font-down-1);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .LcoyLatest-pulse {
-    animation: none;
-  }
-}
-
-.LcoyLatest-list {
+.LcoyNow-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.LcoyLatest-item {
+@media (min-width: 760px) {
+  .LcoyNow-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  .LcoyNow-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.LcoyNow-item {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 6px;
   min-width: 0;
   padding: 12px 14px;
   border: 1px solid var(--lcoy-border);
-  border-left: 3px solid var(--tag-color, var(--lcoy-accent));
   border-radius: 12px;
   background: var(--lcoy-surface);
   transition:
     border-color var(--lcoy-duration) var(--lcoy-ease),
-    box-shadow var(--lcoy-duration) var(--lcoy-ease),
-    transform var(--lcoy-duration) var(--lcoy-ease);
+    box-shadow var(--lcoy-duration) var(--lcoy-ease);
 
   &:hover {
-    border-color: ~"color-mix(in srgb, var(--tag-color, var(--lcoy-accent)) 42%, var(--lcoy-border))";
+    border-color: ~"color-mix(in srgb, var(--tag-color, var(--lcoy-accent)) 40%, var(--lcoy-border))";
     box-shadow: var(--lcoy-shadow-card);
-    transform: translateY(-1px);
   }
 }
 
-// 一天内有新回复：淡淡的版块色底，把最新的几条顶出来。
-.LcoyLatest-item--hot {
-  background: linear-gradient(
-    140deg,
-    ~"color-mix(in srgb, var(--tag-color, var(--lcoy-accent)) 9%, var(--lcoy-surface))",
-    var(--lcoy-surface) 60%
-  );
-}
-
-.LcoyLatest-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-width: 0;
-}
-
-.LcoyLatest-board {
+.LcoyNow-board {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-width: 0;
+  max-width: 100%;
   color: var(--lcoy-primary-high);
   font-size: var(--lcoy-font-down-1);
-  font-weight: 500;
   text-decoration: none;
+
+  .LcoyCategorySymbol {
+    width: 0.85em;
+    height: 0.85em;
+  }
 
   span {
     overflow: hidden;
@@ -399,30 +415,18 @@
   }
 }
 
-.LcoyLatest-badge {
-  flex: 0 0 auto;
-  padding: 0 6px;
-  border-radius: 999px;
-  background: var(--lcoy-accent);
-  color: #fff;
-  font-size: 0.7rem;
-  font-weight: 600;
-  line-height: 1.7;
-}
-
-.LcoyLatest-title {
+.LcoyNow-thread {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
   overflow: hidden;
-  min-height: 2.9em;
   color: var(--lcoy-primary);
   font-size: 0.95rem;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.45;
-  overflow-wrap: anywhere;
   text-decoration: none;
+  overflow-wrap: anywhere;
 
   &:hover {
     color: var(--lcoy-accent);
@@ -430,75 +434,41 @@
   }
 }
 
-.LcoyLatest-meta {
+.LcoyNow-meta {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   min-width: 0;
-  margin-top: auto;
-  overflow: hidden;
-  color: var(--lcoy-primary-medium);
+  color: var(--lcoy-primary-high);
   font-size: var(--lcoy-font-down-1);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
-}
 
-.LcoyLatest-avatars {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  padding-left: 1px;
-}
-
-.LcoyLatest-avatar {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  overflow: hidden;
-  border: 2px solid var(--lcoy-surface);
-  border-radius: 50%;
-  background: ~"color-mix(in srgb, var(--tag-color, var(--lcoy-primary-medium)) 16%, var(--lcoy-surface))";
-
-  & + & {
-    margin-left: -7px;
+  .LcoyAvatarStack .LcoyAvatar {
+    width: 20px;
+    height: 20px;
   }
 }
 
-.LcoyLatest-side {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 6px;
-}
-
-.LcoyLatest-age {
-  flex: 0 0 auto;
-  color: var(--lcoy-primary-medium);
-  font-size: var(--lcoy-font-down-1);
-  font-variant-numeric: tabular-nums;
-}
-
-.LcoyLatest-age--fresh {
-  color: var(--lcoy-accent);
-  font-weight: 600;
+.LcoyNow-dot {
+  opacity: 0.5;
 }
 
 // ---------------------------------------------------------------------
-// 版块分组标题（热门版块 / 更多版块）。
+// 版块列表：XenForo 式的节点行 —— 符号 / 名称与热度 / 统计 / 最新。
 // ---------------------------------------------------------------------
-.LcoyBoardSection + .LcoyBoardSection {
-  margin-top: 24px;
+.LcoyBoardList-section {
+  margin-top: 4px;
 }
 
-.LcoyBoardSection-head {
+.LcoyBoardList-head {
   display: flex;
   align-items: baseline;
   gap: 8px;
   margin: 0 0 10px;
 }
 
-.LcoyBoardSection-title {
+.LcoyBoardList-title {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -506,129 +476,82 @@
   color: var(--lcoy-primary);
   font-size: 0.95rem;
   font-weight: 700;
-  letter-spacing: 0.01em;
+
+  &::before {
+    content: '';
+    width: 4px;
+    height: 14px;
+    border-radius: 2px;
+    background: var(--lcoy-accent);
+  }
 }
 
-.LcoyBoardSection-hint {
+.LcoyBoardList-hint {
   color: var(--lcoy-primary-medium);
   font-size: var(--lcoy-font-down-1);
-  font-variant-numeric: tabular-nums;
 }
 
-// 热门分组前一枚强调色小方块，和下面的卡片拉开层级。
-.LcoyBoardSection--hot .LcoyBoardSection-title::before {
-  content: '';
-  width: 4px;
-  height: 14px;
-  border-radius: 2px;
-  background: var(--lcoy-accent);
-}
-
-// ---------------------------------------------------------------------
-// 版块：传统论坛式的分区卡片。
-//   ┌ 彩色标识  版块名 / 简介            主题数 ┐
-//   │ 子标签： ◍ 已完结 142  ◍ 连载中 64        │
-//   │ 最后发表：标题 …                         │
-//   └                                          ┘
-// ---------------------------------------------------------------------
-.LcoyBoards {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
+.LcoyBoardList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-// 宽屏双列：版块卡片并排，页面横向不再留下大片空白。
-@media (min-width: 1200px) {
-  .LcoyBoards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-// 热门版块：宽屏两列并排，卡片比下方列表更宽更高，页面有了重心。
-// 断点放在 1100px：再窄时两列只剩两百多像素，版块名会被压成竖排。
-.LcoyBoards--featured {
-  gap: 14px;
-}
-
-@media (min-width: 1100px) {
-  .LcoyBoards--featured {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-.LcoyBoard {
+.LcoyBoardRow {
   position: relative;
   display: flex;
-  flex-direction: column;
-  min-width: 0;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 14px 16px;
+  padding: 16px 18px 16px 20px;
   overflow: hidden;
   border: 1px solid var(--lcoy-border);
-  border-radius: 16px;
+  border-radius: 14px;
   background: var(--lcoy-surface);
   transition:
     border-color var(--lcoy-duration) var(--lcoy-ease),
-    box-shadow var(--lcoy-duration) var(--lcoy-ease),
-    transform var(--lcoy-duration) var(--lcoy-ease);
+    box-shadow var(--lcoy-duration) var(--lcoy-ease);
 
-  // 左侧版块色标：从版块色渐变到透明，比一条实线更有层次。
+  // 左侧色标：版块色自上而下渐隐。
   &::before {
     content: '';
     position: absolute;
     z-index: 2;
     inset: 0 auto 0 0;
-    width: 4px;
+    width: 3px;
     background: linear-gradient(
       to bottom,
       var(--tag-color, var(--lcoy-primary-300)),
-      ~"color-mix(in srgb, var(--tag-color, var(--lcoy-primary-300)) 35%, transparent)"
+      ~"color-mix(in srgb, var(--tag-color, var(--lcoy-primary-300)) 30%, transparent)"
     );
   }
 
   &:hover {
-    border-color: ~"color-mix(in srgb, var(--tag-color, var(--lcoy-accent)) 42%, var(--lcoy-border))";
+    border-color: ~"color-mix(in srgb, var(--tag-color, var(--lcoy-accent)) 40%, var(--lcoy-border))";
     box-shadow: var(--lcoy-shadow-card);
-    transform: translateY(-1px);
-  }
-
-  // 键盘进入卡片时只点亮边框，不整卡上浮，避免焦点在子标签之间
-  // 移动时卡片反复跳动。
-  &:focus-within {
-    border-color: ~"color-mix(in srgb, var(--tag-color, var(--lcoy-accent)) 42%, var(--lcoy-border))";
   }
 }
 
-.LcoyBoard-head {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 18px 20px 14px 22px;
-  // 很淡的版块色从上方铺下来，与下方的浅灰「最新」区分层次。
-  background: linear-gradient(
-    to bottom,
-    ~"color-mix(in srgb, var(--tag-color, var(--lcoy-border)) 6%, var(--lcoy-surface))",
-    transparent
-  );
-}
-
-.LcoyBoard-symbol {
+.LcoyBoardRow-icon {
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
   width: 48px;
   height: 48px;
-  border-radius: 14px;
+  margin-top: 1px;
+  border-radius: 12px;
   background: linear-gradient(
     145deg,
-    ~"color-mix(in srgb, var(--tag-color, var(--lcoy-primary-medium)) 26%, var(--lcoy-surface))",
-    ~"color-mix(in srgb, var(--tag-color, var(--lcoy-primary-medium)) 9%, var(--lcoy-surface))"
+    ~"color-mix(in srgb, var(--tag-color, var(--lcoy-primary-medium)) 24%, var(--lcoy-surface))",
+    ~"color-mix(in srgb, var(--tag-color, var(--lcoy-primary-medium)) 8%, var(--lcoy-surface))"
   );
   box-shadow: inset 0 0 0 1px ~"color-mix(in srgb, var(--tag-color, var(--lcoy-primary-medium)) 22%, transparent)";
   color: var(--tag-color, var(--lcoy-primary));
-  font-size: 1.3rem;
+  font-size: 1.25rem;
   text-decoration: none;
   transition: transform var(--lcoy-duration) var(--lcoy-ease);
 
@@ -639,19 +562,22 @@
   }
 }
 
-.LcoyBoard:hover .LcoyBoard-symbol {
+.LcoyBoardRow:hover .LcoyBoardRow-icon {
   transform: scale(1.04);
 }
 
-.LcoyBoard-main {
-  flex: 1 1 auto;
+.LcoyBoardRow-main {
+  flex: 1 1 280px;
   min-width: 0;
 }
 
-.LcoyBoard-name {
+.LcoyBoardRow-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0;
   overflow: hidden;
-  font-size: 1.15rem;
+  font-size: 1.08rem;
   font-weight: 600;
   line-height: 1.35;
   text-overflow: ellipsis;
@@ -659,7 +585,6 @@
 
   a {
     color: var(--lcoy-primary);
-    overflow-wrap: anywhere;
     text-decoration: none;
 
     &:hover {
@@ -668,124 +593,112 @@
   }
 }
 
-.LcoyBoard-description {
+// 「热门」= 热度达到 80% 的版块。
+.LcoyBoardRow-hot {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 7px 1px 6px;
+  border-radius: 999px;
+  background: ~"color-mix(in srgb, var(--lcoy-heat-high) 14%, transparent)";
+  color: var(--lcoy-heat-high);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.6;
+}
+
+.LcoyBoardRow-desc {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
   overflow: hidden;
-  margin: 4px 0 0;
+  margin: 2px 0 0;
   color: var(--lcoy-primary-high);
   font-size: var(--lcoy-font-down-1);
-  line-height: 1.55;
+  line-height: 1.5;
   overflow-wrap: anywhere;
 }
 
-// 右侧统计：主题数 / 子标签数，用竖线分开。
-.LcoyBoard-stats {
+// 热度条：长度即相对热度，颜色取自 Discourse 的 heatmap 令牌。
+.LcoyBoardRow-heat {
   display: flex;
-  flex: 0 0 auto;
-  align-items: stretch;
-  padding: 4px 2px;
-  border: 1px solid var(--lcoy-border);
-  border-radius: 12px;
-  background: ~"color-mix(in srgb, var(--lcoy-primary-100) 80%, var(--lcoy-surface))";
-}
-
-.LcoyBoard-stat {
-  display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  min-width: 58px;
-  padding: 2px 14px;
+  gap: 6px;
+  margin-top: 6px;
+  color: var(--lcoy-heat-high);
+  font-size: 0.72rem;
+  line-height: 1;
 
-  & + & {
-    border-left: 1px solid var(--lcoy-border);
-  }
-
-  strong {
-    color: var(--lcoy-primary);
-    font-size: 1.15rem;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    line-height: 1.2;
-  }
-
-  span {
-    color: var(--lcoy-primary-high);
-    font-size: var(--lcoy-font-down-1);
-    line-height: 1.3;
-    white-space: nowrap;
+  > .icon {
+    font-size: 0.8em;
   }
 }
 
-// 子标签：左侧一行小标签说明，右侧带底色的胶囊，整块可点。
-.LcoyBoard-tags {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 2px 20px 14px 22px;
+.LcoyBoardRow-heatBar {
+  width: 96px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--lcoy-primary-100);
+
+  > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--lcoy-heat-med), var(--lcoy-heat-high));
+  }
 }
 
-.LcoyBoard-tagsLabel {
-  flex: 0 0 auto;
-  padding-top: 7px;
-  color: var(--lcoy-primary-high);
-  font-size: var(--lcoy-font-down-1);
-  white-space: nowrap;
+.LcoyBoardRow-heatScore {
+  color: var(--lcoy-primary-medium);
+  font-variant-numeric: tabular-nums;
 }
 
-.LcoyBoard-children {
+.LcoyBoardRow-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  min-width: 0;
+  margin-top: 8px;
 }
 
-.LcoyBoard-child {
+.LcoyBoardRow-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 30px;
-  padding: 4px 11px;
-  border: 1px solid ~"color-mix(in srgb, var(--tag-color, var(--lcoy-primary-medium)) 28%, var(--lcoy-border))";
+  gap: 5px;
+  min-height: 26px;
+  padding: 2px 9px;
+  border: 1px solid ~"color-mix(in srgb, var(--tag-color, var(--lcoy-primary-medium)) 20%, var(--lcoy-border))";
   border-radius: 999px;
-  background: ~"color-mix(in srgb, var(--tag-color, var(--lcoy-primary-medium)) 9%, var(--lcoy-surface))";
+  background: ~"color-mix(in srgb, var(--tag-color, var(--lcoy-primary-medium)) 6%, var(--lcoy-surface))";
   color: var(--lcoy-primary);
-  font-size: var(--lcoy-font-down-1);
+  font-size: 0.78rem;
   line-height: 1.4;
   text-decoration: none;
-  transition:
-    background-color var(--lcoy-duration) var(--lcoy-ease),
-    border-color var(--lcoy-duration) var(--lcoy-ease);
 
   .LcoyCategorySymbol {
-    width: 0.8em;
-    height: 0.8em;
-    // 与正文色混合：浅色标签在浅色主题下也能看清，深色下不会发灰。
+    width: 0.75em;
+    height: 0.75em;
     color: ~"color-mix(in srgb, var(--tag-color, var(--lcoy-primary-medium)) 68%, var(--lcoy-primary))";
   }
 
   &:hover {
-    border-color: ~"color-mix(in srgb, var(--tag-color, var(--lcoy-accent)) 46%, var(--lcoy-border))";
-    background: ~"color-mix(in srgb, var(--tag-color, var(--lcoy-primary-medium)) 15%, var(--lcoy-surface))";
+    border-color: ~"color-mix(in srgb, var(--tag-color, var(--lcoy-accent)) 44%, var(--lcoy-border))";
+    background: ~"color-mix(in srgb, var(--tag-color, var(--lcoy-primary-medium)) 13%, var(--lcoy-surface))";
     color: var(--lcoy-primary);
     text-decoration: none;
   }
 }
 
-.LcoyBoard-childName {
-  font-weight: 500;
-}
-
-.LcoyBoard-childCount {
+.LcoyBoardRow-chipCount {
   color: var(--lcoy-primary-high);
   font-variant-numeric: tabular-nums;
 }
 
-// 热门卡片里折叠起来的子标签：「+7」，点击进入版块。
-.LcoyBoard-child--more {
+// 折叠起来的子标签：「+3」，点击进入版块。
+.LcoyBoardRow-chip--more {
   border-style: dashed;
   border-color: var(--lcoy-border);
   background: transparent;
@@ -798,83 +711,70 @@
   }
 }
 
-.LcoyBoard-latest {
+// 统计：讨论 / 子标签，两格用竖线分开。
+.LcoyBoardRow-stats {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  margin-top: auto;
-  padding: 11px 20px 13px 22px;
-  border-top: 1px solid var(--lcoy-border);
-  background: ~"color-mix(in srgb, var(--lcoy-primary-100) 70%, var(--lcoy-surface))";
-  font-size: var(--lcoy-font-down-1);
-  line-height: 1.45;
-}
-
-.LcoyBoard-latestLabel {
   flex: 0 0 auto;
-  color: var(--lcoy-primary-high);
-  letter-spacing: 0.04em;
-}
+  align-items: stretch;
+  margin: 0;
+  padding: 4px 2px;
+  border: 1px solid var(--lcoy-border);
+  border-radius: 10px;
+  background: ~"color-mix(in srgb, var(--lcoy-primary-100) 80%, var(--lcoy-surface))";
 
-.LcoyBoard-latestRow {
-  display: flex;
-  flex: 1 1 auto;
-  align-items: center;
-  gap: 9px;
-  min-width: 0;
-}
+  > div {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    justify-content: center;
+    min-width: 54px;
+    padding: 2px 12px;
 
-.LcoyBoard-avatars {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  padding-left: 2px;
-}
+    & + div {
+      border-left: 1px solid var(--lcoy-border);
+    }
+  }
 
-// 参与者头像叠放：最多三个，像 Discourse 话题行那样略微重叠。
-.LcoyBoard-avatar {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  overflow: hidden;
-  border: 2px solid var(--lcoy-surface);
-  border-radius: 50%;
-  background: ~"color-mix(in srgb, var(--tag-color, var(--lcoy-primary-medium)) 16%, var(--lcoy-surface))";
+  dd {
+    margin: 0;
+    color: var(--lcoy-primary);
+    font-size: 1rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
 
-  & + & {
-    margin-left: -9px;
+  dt {
+    color: var(--lcoy-primary-high);
+    font-size: var(--lcoy-font-down-1);
+    line-height: 1.3;
+    white-space: nowrap;
   }
 }
 
-.LcoyBoard-avatarImage {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.LcoyBoard-avatarInitial {
-  color: var(--tag-color, var(--lcoy-primary-high));
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1;
-}
-
-.LcoyBoard-latestBody {
+// 最新：右侧一列，窄屏时变成卡片底部的一条。
+.LcoyBoardRow-latest {
   display: flex;
-  flex: 1 1 auto;
+  flex: 0 0 288px;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
   min-width: 0;
+  padding-left: 16px;
+  border-left: 1px solid var(--lcoy-border);
 }
 
-.LcoyBoard-latestTitle {
+.LcoyBoardRow-latestLabel {
+  color: var(--lcoy-primary-medium);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+}
+
+.LcoyBoardRow-latestTitle {
   overflow: hidden;
   color: var(--lcoy-primary);
+  font-size: 0.88rem;
   font-weight: 500;
+  text-decoration: none;
   text-overflow: ellipsis;
   white-space: nowrap;
 
@@ -884,100 +784,46 @@
   }
 }
 
-.LcoyBoard-latestMeta {
+.LcoyBoardRow-latestMeta {
   display: flex;
   align-items: center;
   gap: 6px;
   min-width: 0;
   overflow: hidden;
   color: var(--lcoy-primary-high);
-  font-size: 0.8rem;
+  font-size: 0.76rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+
+  .LcoyAvatarStack .LcoyAvatar {
+    width: 20px;
+    height: 20px;
+  }
 }
 
-.LcoyBoard-latestAuthor {
-  max-width: 12em;
+.LcoyBoardRow-author {
+  max-width: 8em;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.LcoyBoard-latestDot {
+.LcoyBoardRow-dot {
   opacity: 0.5;
 }
 
-// 一周内有回复：时间用强调色；一天内再补一个「热」角标。
-.LcoyBoard-latestAge--fresh {
-  color: var(--lcoy-accent);
-  font-weight: 600;
+.LcoyBoardRow-empty {
+  color: var(--lcoy-primary-medium);
+  font-size: var(--lcoy-font-down-1);
 }
 
-.LcoyBoard-latestHot {
-  flex: 0 0 auto;
-  padding: 0 5px;
-  border-radius: 4px;
-  background: ~"color-mix(in srgb, var(--lcoy-accent) 14%, transparent)";
-  color: var(--lcoy-accent);
-  font-size: 0.7rem;
-  font-weight: 600;
-  line-height: 1.6;
-}
-
-.LcoyBoard-latestNone {
-  color: var(--lcoy-primary-high);
-}
-
-// ---------------------------------------------------------------------
-// 热门版块卡片：头部换成版块色的深色底、白字，像 Discourse 的彩色
-// 分类框。相对亮度固定在约 42%，任何标签色上白字都有足够对比。
-// ---------------------------------------------------------------------
-.LcoyBoard--featured {
-  border-color: ~"color-mix(in srgb, var(--tag-color, var(--lcoy-accent)) 32%, var(--lcoy-border))";
-}
-
-.LcoyBoard--featured .LcoyBoard-head {
-  background: linear-gradient(
-    135deg,
-    ~"oklch(from var(--tag-color, var(--lcoy-accent)) 48% calc(c * 0.92) h)",
-    ~"oklch(from var(--tag-color, var(--lcoy-accent)) 38% calc(c * 0.92) h)"
-  );
-}
-
-.LcoyBoard--featured .LcoyBoard-symbol {
-  background: rgba(255, 255, 255, 0.16);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
-  color: #fff;
-}
-
-.LcoyBoard--featured .LcoyBoard-name a,
-.LcoyBoard--featured .LcoyBoard-name a:hover {
-  color: #fff;
-}
-
-.LcoyBoard--featured .LcoyBoard-description {
-  color: rgba(255, 255, 255, 0.82);
-}
-
-.LcoyBoard--featured .LcoyBoard-stats {
-  border-color: rgba(255, 255, 255, 0.24);
-  background: rgba(255, 255, 255, 0.14);
-}
-
-.LcoyBoard--featured .LcoyBoard-stat + .LcoyBoard-stat {
-  border-left-color: rgba(255, 255, 255, 0.22);
-}
-
-.LcoyBoard--featured .LcoyBoard-stat strong {
-  color: #fff;
-}
-
-.LcoyBoard--featured .LcoyBoard-stat span {
-  color: rgba(255, 255, 255, 0.8);
-}
-
-// 热门卡片更窄，浏览量让位给标题。
-.LcoyBoard--featured .LcoyBoard-latestViews {
-  display: none;
+// 中等宽度：「最新」落到卡片底部，占满整行。
+@media (max-width: 1179px) {
+  .LcoyBoardRow-latest {
+    flex: 1 1 100%;
+    padding: 10px 0 0;
+    border-top: 1px solid var(--lcoy-border);
+    border-left: 0;
+  }
 }
 
 @media @phone {
@@ -1005,52 +851,51 @@
     padding: 4px 10px;
   }
 
-  .LcoyBoard-head {
-    gap: 10px;
-    padding: 16px 14px 12px 16px;
+  .LcoyBoardRow {
+    gap: 10px 12px;
+    padding: 12px 14px 12px 16px;
   }
 
-  .LcoyBoard-symbol {
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
+  .LcoyBoardRow-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    font-size: 1.1rem;
   }
 
-  .LcoyBoard-name {
-    font-size: 1.05rem;
+  .LcoyBoardRow-main {
+    flex: 1 1 0;
   }
 
-  .LcoyBoard-stat {
-    min-width: 46px;
-    padding: 2px 8px;
+  .LcoyBoardRow-name {
+    font-size: 1rem;
+  }
 
-    strong {
-      font-size: 0.95rem;
+  .LcoyBoardRow-stats {
+    order: 3;
+    margin-left: 52px;
+
+    > div {
+      min-width: 46px;
+      padding: 2px 10px;
+    }
+
+    dd {
+      font-size: 0.92rem;
     }
   }
 
-  .LcoyBoard-tags {
-    padding: 0 14px 12px 16px;
+  .LcoyBoardRow-latest {
+    order: 4;
+    flex: 1 1 100%;
   }
 
-  .LcoyBoard-tagsLabel {
-    display: none;
+  .LcoyBoardRow-heatBar {
+    width: 72px;
   }
 
-  .LcoyBoard-latest {
+  .LcoyNow-list {
     gap: 8px;
-    padding: 10px 14px 12px 16px;
-  }
-
-  // 手机上给标题留空间：浏览量只保留在桌面，头像叠放最多两个。
-  .LcoyBoard-latestViews,
-  .LcoyBoard-avatar:nth-child(3),
-  .LcoyLatest-list .LcoyLatest-views {
-    display: none;
-  }
-
-  .LcoyLatest-list {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 

@@ -942,19 +942,16 @@ lcoy-roselle:
     categories:
       topics: Discussions
       latest: Latest
-      views: views
       last_activity: Last activity
       tags_title: Tags
       tags_index_description: Browse the community by board, or jump straight into a tag.
       boards: Boards
       tags: Tags
-      hot_boards: Popular boards
-      hot_boards_hint: Sorted by discussions
-      latest_discussions: Latest discussions
-      latest_hint: Most recent replies
-      hot_badge: Hot
-      more_boards: More boards
-      all_boards: All boards
+      boards_hint: Sorted by activity
+      hot: Hot
+      heat_value: Heat {value}
+      now_discussing: Live discussions
+      now_discussing_hint: Latest replies across the forum
       recent_speakers: Recently active
       active_people: Active people
       active_people_hint: People in each board's latest discussion

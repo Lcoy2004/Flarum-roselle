@@ -1,8 +1,10 @@
 /*
- * /tags 的版块页：一级标签作为传统论坛的版块，二级标签收在各版块
- * 里，没有归入版块的放在末尾「其他标签」。
+ * 版块索引（flarum/tags 的 /tags）：顶部是全站概览，接着是「正在讨论」
+ * 里最新的几条回复，最后按热度排出每个版块——参考 XenForo 的节点列表
+ * （图标 / 说明 / 统计 / 最后发表）与 Discourse 的彩色分类框。
  */
 import app from 'flarum/forum/app';
+import Icon from 'flarum/common/components/Icon';
 import Link from 'flarum/common/components/Link';
 import type Discussion from 'flarum/common/models/Discussion';
 import type Mithril from 'mithril';
@@ -10,8 +12,6 @@ import type Mithril from 'mithril';
 import { forumInt, t } from '../utils/settings';
 import { categorySymbol, childrenOf, sortTags, tagColorStyle, tagUrl, type LcoyTag } from '../utils/tags';
 import { shortAge, fullDate } from '../utils/dates';
-import { formatViews } from '../utils/views';
-import { discussionViews } from './metrics';
 import tagCloudView from './tagCloud';
 
 /** 主题列表里预取的参与者（作者在首位，其余按最近发言排序）。 */
@@ -27,9 +27,22 @@ interface LatestInfo {
   discussion: Discussion;
   participants: BoardParticipant[];
   author: BoardParticipant | null;
-  views: number | null;
   date: Date | null;
 }
+
+/** 一个版块在页面上的全部信息，热度在这里算好。 */
+interface BoardRow {
+  tag: LcoyTag;
+  children: LcoyTag[];
+  latest: LatestInfo | null;
+  /** 0–100，按讨论量与最新讨论的活跃度归一化。 */
+  heat: number;
+  /** 热度最高的两个版块，名称旁显示「热门」。 */
+  hot: boolean;
+}
+
+/** 版块行里最多显示的子标签数，其余收进「+N」。 */
+const BOARD_CHIPS = 5;
 
 function participantsOf(discussion: Discussion): BoardParticipant[] {
   const participants = discussion.attribute<BoardParticipant[]>('lcoyParticipants');
@@ -48,156 +61,139 @@ function latestInfo(tag: LcoyTag): LatestInfo | null {
     discussion,
     participants,
     author: participants[0] || null,
-    views: discussionViews(discussion),
     date: discussion.lastPostedAt() || null,
   };
 }
 
-function avatarView(author: BoardParticipant): Mithril.Children {
-  if (author.avatarUrl) {
-    return <img className="LcoyBoard-avatarImage" src={author.avatarUrl} alt="" loading="lazy" decoding="async" />;
-  }
-
-  const name = author.displayName || author.username || '';
-
-  return <span className="LcoyBoard-avatarInitial">{name.slice(0, 1).toUpperCase()}</span>;
-}
-
-/** 热门卡片只展示前几个子标签，其余收进「+N」。 */
-const FEATURED_CHILDREN = 4;
-
-const HOUR = 60 * 60 * 1000;
-const DAY = 24 * HOUR;
-
-/**
- * 新鲜度：一天内为 hot，一周内为 new。只用于着色与角标，
- * 数据仍来自已经下发的 lastPostedAt。
- */
-type Freshness = 'hot' | 'new' | null;
-
-function freshness(date: Date | null): Freshness {
-  if (!date) return null;
-
-  const age = Date.now() - date.getTime();
-
-  if (age <= DAY) return 'hot';
-  if (age <= 7 * DAY) return 'new';
-
-  return null;
-}
-
-/**
- * 传统论坛的“版块”：彩色标识、版块名与简介、主题与子标签计数，
- * 下方是子标签胶囊，最后是最新一条讨论（参与者头像、标题、
- * 作者、回复、浏览、时间）。
- *
- * `featured` 为真时是热门版块：头部换成版块色的深色底，
- * 子标签收窄到四个，视觉上作为页面的重心。
- */
-function boardView(tag: LcoyTag, children: LcoyTag[], latest: LatestInfo | null, featured = false): Mithril.Children {
-  const participants = latest ? latest.participants : [];
-  const author = latest ? latest.author : null;
-  const views = latest ? latest.views : null;
-  const date = latest ? latest.date : null;
-  const shown = featured ? children.slice(0, FEATURED_CHILDREN) : children;
-  const overflow = children.length - shown.length;
-  const fresh = latest ? freshness(latest.date) : null;
+function avatarView(person: BoardParticipant, zIndex?: number): Mithril.Children {
+  const name = person.displayName || person.username || '';
 
   return (
-    <li className={featured ? 'LcoyBoard LcoyBoard--featured' : 'LcoyBoard'} style={tagColorStyle(tag)}>
-      <div className="LcoyBoard-head">
-        <Link className="LcoyBoard-symbol" href={tagUrl(tag)} tabIndex={-1} aria-hidden="true">
-          {categorySymbol(tag)}
-        </Link>
-        <div className="LcoyBoard-main">
-          <h2 className="LcoyBoard-name">
-            <Link href={tagUrl(tag)}>{tag.name()}</Link>
-          </h2>
-          {tag.description() && <p className="LcoyBoard-description">{tag.description()}</p>}
-        </div>
-        <div className="LcoyBoard-stats">
-          <span className="LcoyBoard-stat">
-            <strong>{tag.discussionCount()}</strong>
-            <span>{t('categories.topics')}</span>
-          </span>
-          {children.length > 0 && (
-            <span className="LcoyBoard-stat">
-              <strong>{children.length}</strong>
-              <span>{t('categories.subtags')}</span>
+    <span className="LcoyAvatar" style={zIndex === undefined ? undefined : { zIndex }} aria-hidden="true">
+      {person.avatarUrl ? (
+        <img className="LcoyAvatar-img" src={person.avatarUrl} alt="" loading="lazy" decoding="async" />
+      ) : (
+        <span className="LcoyAvatar-initial">{name.slice(0, 1).toUpperCase()}</span>
+      )}
+    </span>
+  );
+}
+
+function participantStack(participants: BoardParticipant[], limit: number): Mithril.Children {
+  if (!participants.length) return null;
+
+  return <span className="LcoyAvatarStack">{participants.slice(0, limit).map((person, index) => avatarView(person, limit - index))}</span>;
+}
+
+/**
+ * 讨论量为主、最新讨论的回复与参与为辅：总数决定版块的体量，
+ * 回复数说明它此刻是否还在被讨论。
+ */
+function heatOf(row: { tag: LcoyTag; latest: LatestInfo | null }): number {
+  const topics = row.tag.discussionCount();
+  const replies = row.latest ? row.latest.discussion.replyCount() : 0;
+  const people = row.latest ? row.latest.participants.length : 0;
+
+  return topics * 10 + replies * 2 + people;
+}
+
+/**
+ * 版块：左侧符号，中间名称 / 简介 / 热度条 / 子标签，右侧统计与
+ * 最后一次发表。桌面表现为一行，窄屏时「最新」落到卡片底部。
+ */
+function boardRowView(row: BoardRow): Mithril.Children {
+  const { tag, children, latest, heat, hot } = row;
+  const author = latest ? latest.author : null;
+  const date = latest ? latest.date : null;
+  const shown = children.slice(0, BOARD_CHIPS);
+  const overflow = children.length - shown.length;
+
+  return (
+    <li className="LcoyBoardRow" style={tagColorStyle(tag)}>
+      <Link className="LcoyBoardRow-icon" href={tagUrl(tag)} tabIndex={-1} aria-hidden="true">
+        {categorySymbol(tag)}
+      </Link>
+
+      <div className="LcoyBoardRow-main">
+        <h3 className="LcoyBoardRow-name">
+          <Link href={tagUrl(tag)}>{tag.name()}</Link>
+          {hot && (
+            <span className="LcoyBoardRow-hot">
+              <Icon name="fas fa-fire" /> {t('categories.hot')}
             </span>
           )}
-        </div>
-      </div>
+        </h3>
 
-      {children.length > 0 && (
-        <div className="LcoyBoard-tags">
-          <span className="LcoyBoard-tagsLabel">{t('categories.subtags')}</span>
-          <div className="LcoyBoard-children">
+        {tag.description() && <p className="LcoyBoardRow-desc">{tag.description()}</p>}
+
+        <div className="LcoyBoardRow-heat" title={t('categories.heat_value', { value: heat })}>
+          <Icon name="fas fa-fire" />
+          <span className="LcoyBoardRow-heatBar">
+            <span style={{ width: `${heat}%` }} />
+          </span>
+          <span className="LcoyBoardRow-heatScore">{heat > 0 ? heat : '–'}</span>
+        </div>
+
+        {children.length > 0 && (
+          <div className="LcoyBoardRow-chips">
             {shown.map((child) => (
-              <Link className="LcoyBoard-child" href={tagUrl(child)} title={child.description() || undefined} style={tagColorStyle(child)}>
+              <Link className="LcoyBoardRow-chip" href={tagUrl(child)} title={child.description() || undefined} style={tagColorStyle(child)}>
                 {categorySymbol(child)}
-                <span className="LcoyBoard-childName">{child.name()}</span>
-                <span className="LcoyBoard-childCount">{child.discussionCount()}</span>
+                <span className="LcoyBoardRow-chipName">{child.name()}</span>
+                <span className="LcoyBoardRow-chipCount">{child.discussionCount()}</span>
               </Link>
             ))}
             {overflow > 0 && (
-              <Link className="LcoyBoard-child LcoyBoard-child--more" href={tagUrl(tag)}>
+              <Link className="LcoyBoardRow-chip LcoyBoardRow-chip--more" href={tagUrl(tag)}>
                 +{overflow}
               </Link>
             )}
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
-      <div className="LcoyBoard-latest">
-        <span className="LcoyBoard-latestLabel">{t('categories.latest')}</span>
+      <dl className="LcoyBoardRow-stats">
+        <div>
+          <dt>{t('categories.topics')}</dt>
+          <dd>{tag.discussionCount()}</dd>
+        </div>
+        {children.length > 0 && (
+          <div>
+            <dt>{t('categories.subtags')}</dt>
+            <dd>{children.length}</dd>
+          </div>
+        )}
+      </dl>
+
+      <div className="LcoyBoardRow-latest">
         {latest ? (
-          <div className="LcoyBoard-latestRow">
-            <span className="LcoyBoard-avatars" aria-hidden="true">
-              {participants.slice(0, 3).map((participant, index) => (
-                <span className="LcoyBoard-avatar" style={{ zIndex: 3 - index }}>
-                  {avatarView(participant)}
-                </span>
-              ))}
-            </span>
-            <div className="LcoyBoard-latestBody">
-              <Link className="LcoyBoard-latestTitle" href={app.route.discussion(latest.discussion, latest.discussion.lastPostNumber() ?? undefined)}>
-                {latest.discussion.title()}
-              </Link>
-              <span className="LcoyBoard-latestMeta">
-                {author && <span className="LcoyBoard-latestAuthor">{author.displayName || author.username}</span>}
-                {author && (
-                  <span className="LcoyBoard-latestDot" aria-hidden="true">
+          <>
+            <span className="LcoyBoardRow-latestLabel">{t('categories.latest')}</span>
+            <Link
+              className="LcoyBoardRow-latestTitle"
+              href={app.route.discussion(latest.discussion, latest.discussion.lastPostNumber() ?? undefined)}
+            >
+              {latest.discussion.title()}
+            </Link>
+            <span className="LcoyBoardRow-latestMeta">
+              {participantStack(latest.participants, 2)}
+              {author && <span className="LcoyBoardRow-author">{author.displayName || author.username}</span>}
+              <span className="LcoyBoardRow-dot" aria-hidden="true">
+                ·
+              </span>
+              <span>{t('categories.replies_count', { count: latest.discussion.replyCount() })}</span>
+              {date && (
+                <>
+                  <span className="LcoyBoardRow-dot" aria-hidden="true">
                     ·
                   </span>
-                )}
-                <span>{t('categories.replies_count', { count: latest.discussion.replyCount() })}</span>
-                {views !== null && views > 0 && (
-                  <>
-                    <span className="LcoyBoard-latestDot" aria-hidden="true">
-                      ·
-                    </span>
-                    <span className="LcoyBoard-latestViews">
-                      {formatViews(views)} {t('categories.views')}
-                    </span>
-                  </>
-                )}
-                {date && (
-                  <>
-                    <span className="LcoyBoard-latestDot" aria-hidden="true">
-                      ·
-                    </span>
-                    <span className={fresh ? 'LcoyBoard-latestAge LcoyBoard-latestAge--fresh' : 'LcoyBoard-latestAge'} title={fullDate(date)}>
-                      {shortAge(date)}
-                    </span>
-                    {fresh === 'hot' && <span className="LcoyBoard-latestHot">{t('categories.hot_badge')}</span>}
-                  </>
-                )}
-              </span>
-            </div>
-          </div>
+                  <span title={fullDate(date)}>{shortAge(date)}</span>
+                </>
+              )}
+            </span>
+          </>
         ) : (
-          <span className="LcoyBoard-latestNone">{t('categories.no_discussions')}</span>
+          <span className="LcoyBoardRow-empty">{t('categories.no_discussions')}</span>
         )}
       </div>
     </li>
@@ -205,74 +201,77 @@ function boardView(tag: LcoyTag, children: LcoyTag[], latest: LatestInfo | null,
 }
 
 /**
- * 页面只有一层标题，标签在版块内与「其他标签」中各出现一次。
+ * 页面只有一层标题：概览、正在讨论、版块列表、其他标签。
  * 调用方传入的只有根标签：一级标签是版块，其余是二级标签。
  */
 export default function tagsIndexView(tags: LcoyTag[]): Mithril.Children {
   const boards = sortTags(tags.filter((tag) => tag.position() !== null));
   const others = tags.filter((tag) => tag.position() === null).sort((a, b) => b.discussionCount() - a.discussionCount());
 
-  // 每个版块的子标签与「最新」只算一次，计数与卡片共用。
-  const boardRows = boards.map((tag) => ({ tag, children: childrenOf(tag), latest: latestInfo(tag) }));
+  const boardRows: BoardRow[] = boards.map((tag) => ({ tag, children: childrenOf(tag), latest: latestInfo(tag), heat: 0, hot: false }));
   const otherLatest = others.map((tag) => latestInfo(tag));
   const childCount = boardRows.reduce((count, row) => count + row.children.length, 0);
   const total = boards.length + others.length + childCount;
 
-  // 热门版块：讨论最多的两个（只取有讨论的），作为页面的视觉重点；
-  // 其余版块保持管理员的排列。
-  const hotIds = new Set(
-    boardRows
-      .filter((row) => row.tag.discussionCount() > 0)
-      .sort((a, b) => b.tag.discussionCount() - a.tag.discussionCount())
-      .slice(0, 2)
-      .map((row) => row.tag.id())
-  );
+  // 归一化热度：开平方让中小版块之间的差距看得出来，
+  // 否则 15 帖的版块在 112 帖旁边只剩一条细线。
+  let maxHeat = 1;
 
-  const featured = boardRows.filter((row) => hotIds.has(row.tag.id()));
-  const rest = boardRows.filter((row) => !hotIds.has(row.tag.id()));
+  for (const row of boardRows) maxHeat = Math.max(maxHeat, heatOf(row));
 
-  // 全站最新的几条讨论：版块与「其他标签」的最新帖合并后按时间排序，
-  // 标题、参与者、回复与浏览都在已下发的数据里。
-  const latestRows = boardRows
-    .map((row) => ({ tag: row.tag, latest: row.latest }))
-    .concat(others.map((tag, index) => ({ tag, latest: otherLatest[index] })))
-    .filter((row): row is { tag: LcoyTag; latest: LatestInfo } => row.latest !== null)
-    .sort((a, b) => (b.latest.date?.getTime() ?? 0) - (a.latest.date?.getTime() ?? 0))
-    .slice(0, 5);
+  for (const row of boardRows) {
+    const ratio = heatOf(row) / maxHeat;
+    row.heat = ratio > 0 ? Math.round(Math.sqrt(ratio) * 100) : 0;
+  }
 
-  // 热度来自已经下发的 lastPostedDiscussion，不再额外请求。
+  // 热度优先，同热度保持管理员的排列；前两名标为「热门」。
+  const ranked = boardRows.slice().sort((a, b) => b.heat - a.heat);
+
+  ranked.forEach((row, index) => {
+    row.hot = index < 2 && row.heat > 0;
+  });
+
+  // 正在讨论：各版块「最后发表」里去重后最新的三条，不额外请求。
+  const seen = new Set<string>();
+  const nowDiscussing: { board: LcoyTag; info: LatestInfo }[] = [];
+
+  const collectThread = (board: LcoyTag, info: LatestInfo | null) => {
+    if (!info || !info.date) return;
+
+    const key = String(info.discussion.id());
+
+    if (seen.has(key)) return;
+
+    seen.add(key);
+    nowDiscussing.push({ board, info });
+  };
+
+  for (const row of boardRows) collectThread(row.tag, row.latest);
+  others.forEach((tag, index) => collectThread(tag, otherLatest[index]));
+
+  nowDiscussing.sort((a, b) => (b.info.date as Date).getTime() - (a.info.date as Date).getTime());
+
+  const latestThreads = nowDiscussing.slice(0, 3);
+
+  // 概览：参与者去重，前五个头像。
   const people = new Set<string>();
   const speakers: BoardParticipant[] = [];
-  const collect = (latest: LatestInfo | null) => {
-    if (!latest) return;
 
-    for (const participant of latest.participants) {
-      const key = participant.id != null ? String(participant.id) : participant.username;
+  for (const entry of nowDiscussing) {
+    for (const person of entry.info.participants) {
+      const key = person.id != null ? String(person.id) : person.username;
 
       if (!key || people.has(key)) continue;
 
       people.add(key);
 
-      if (speakers.length < 5) speakers.push(participant);
+      if (speakers.length < 5) speakers.push(person);
     }
-  };
+  }
 
-  for (const row of boardRows) collect(row.latest);
-  for (const latest of otherLatest) collect(latest);
-
-  const activePeople = people.size;
   const activeBoards = boardRows.reduce((count, row) => count + (row.tag.discussionCount() > 0 ? 1 : 0), 0);
   const onlineCount = forumInt('totalOnlineUsers', 0);
-
-  // 全站最近一次发帖：已解析的 latest 里取最大日期，不再重复读取标签属性。
-  const lastActive = boardRows
-    .map((row) => row.latest)
-    .concat(otherLatest)
-    .reduce<Date | null>((latest, info) => {
-      const date = info?.date ?? null;
-
-      return date && (!latest || date > latest) ? date : latest;
-    }, null);
+  const lastActive = nowDiscussing.length ? nowDiscussing[0].info.date : null;
 
   return (
     <div className="LcoyTagsPage">
@@ -290,13 +289,7 @@ export default function tagsIndexView(tags: LcoyTag[]): Mithril.Children {
             <span className="LcoyTagsHero-activityItem">{t('categories.active_boards', { count: activeBoards, total: boards.length })}</span>
             {lastActive && (
               <span className="LcoyTagsHero-activityItem">
-                {t('categories.last_activity')}{' '}
-                <span
-                  className={freshness(lastActive) ? 'LcoyTagsHero-age LcoyTagsHero-age--fresh' : 'LcoyTagsHero-age'}
-                  title={fullDate(lastActive)}
-                >
-                  {shortAge(lastActive)}
-                </span>
+                {t('categories.last_activity')} <span title={fullDate(lastActive)}>{shortAge(lastActive)}</span>
               </span>
             )}
           </div>
@@ -313,95 +306,62 @@ export default function tagsIndexView(tags: LcoyTag[]): Mithril.Children {
             </div>
             <div className="LcoyTagsHero-stat" title={t('categories.active_people_hint')}>
               <dt>{t('categories.active_people')}</dt>
-              <dd>{activePeople}</dd>
+              <dd>{people.size}</dd>
             </div>
           </dl>
           {speakers.length > 0 && (
             <div className="LcoyTagsHero-people">
-              <span className="LcoyTagsHero-peopleStack" aria-hidden="true">
-                {speakers.map((participant, index) => (
-                  <span className="LcoyTagsHero-person" style={{ zIndex: 5 - index }}>
-                    {avatarView(participant)}
-                  </span>
-                ))}
-              </span>
+              {participantStack(speakers, 5)}
               <span className="LcoyTagsHero-peopleLabel">{t('categories.recent_speakers')}</span>
             </div>
           )}
         </div>
       </header>
 
-      {latestRows.length > 0 && (
-        <section className="LcoyLatest">
-          <header className="LcoyBoardSection-head">
-            <h2 className="LcoyBoardSection-title LcoyBoardSection-title--live">
-              <span className="LcoyLatest-pulse" aria-hidden="true" />
-              {t('categories.latest_discussions')}
+      {latestThreads.length > 0 && (
+        <section className="LcoyNow">
+          <header className="LcoyNow-head">
+            <h2 className="LcoyNow-title">
+              <span className="LcoyNow-live" aria-hidden="true" />
+              {t('categories.now_discussing')}
             </h2>
-            <span className="LcoyBoardSection-hint">{t('categories.latest_hint')}</span>
+            <span className="LcoyNow-hint">{t('categories.now_discussing_hint')}</span>
           </header>
-          <ul className="LcoyLatest-list">
-            {latestRows.map(({ tag, latest }) => {
-              const fresh = freshness(latest.date);
-
-              return (
-                <li className={`LcoyLatest-item${fresh ? ` LcoyLatest-item--${fresh}` : ''}`} style={tagColorStyle(tag)}>
-                  <div className="LcoyLatest-top">
-                    <Link className="LcoyLatest-board" href={tagUrl(tag)}>
-                      {categorySymbol(tag)}
-                      <span>{tag.name()}</span>
-                    </Link>
-                    <span className="LcoyLatest-side">
-                      {fresh === 'hot' && <span className="LcoyLatest-badge">{t('categories.hot_badge')}</span>}
-                      {latest.date && (
-                        <span className={fresh ? 'LcoyLatest-age LcoyLatest-age--fresh' : 'LcoyLatest-age'} title={fullDate(latest.date)}>
-                          {shortAge(latest.date)}
-                        </span>
-                      )}
-                    </span>
-                  </div>
-                  <Link className="LcoyLatest-title" href={app.route.discussion(latest.discussion, latest.discussion.lastPostNumber() ?? undefined)}>
-                    {latest.discussion.title()}
-                  </Link>
-                  <div className="LcoyLatest-meta">
-                    <span className="LcoyLatest-avatars" aria-hidden="true">
-                      {latest.participants.slice(0, 2).map((participant, index) => (
-                        <span className="LcoyLatest-avatar" style={{ zIndex: 2 - index }}>
-                          {avatarView(participant)}
-                        </span>
-                      ))}
-                    </span>
-                    <span>{t('categories.replies_count', { count: latest.discussion.replyCount() })}</span>
-                    {latest.views !== null && latest.views > 0 && (
-                      <span className="LcoyLatest-views">
-                        {formatViews(latest.views)} {t('categories.views')}
+          <ul className="LcoyNow-list">
+            {latestThreads.map(({ board, info }) => (
+              <li className="LcoyNow-item" style={tagColorStyle(board)}>
+                <Link className="LcoyNow-board" href={tagUrl(board)}>
+                  {categorySymbol(board)}
+                  <span>{board.name()}</span>
+                </Link>
+                <Link className="LcoyNow-thread" href={app.route.discussion(info.discussion, info.discussion.lastPostNumber() ?? undefined)}>
+                  {info.discussion.title()}
+                </Link>
+                <span className="LcoyNow-meta">
+                  {participantStack(info.participants, 3)}
+                  <span>{t('categories.replies_count', { count: info.discussion.replyCount() })}</span>
+                  {info.date && (
+                    <>
+                      <span className="LcoyNow-dot" aria-hidden="true">
+                        ·
                       </span>
-                    )}
-                  </div>
-                </li>
-              );
-            })}
+                      <span title={fullDate(info.date)}>{shortAge(info.date)}</span>
+                    </>
+                  )}
+                </span>
+              </li>
+            ))}
           </ul>
         </section>
       )}
 
-      {featured.length > 0 && (
-        <section className="LcoyBoardSection LcoyBoardSection--hot">
-          <header className="LcoyBoardSection-head">
-            <h2 className="LcoyBoardSection-title">{t('categories.hot_boards')}</h2>
-            <span className="LcoyBoardSection-hint">{t('categories.hot_boards_hint')}</span>
+      {ranked.length > 0 && (
+        <section className="LcoyBoardList-section">
+          <header className="LcoyBoardList-head">
+            <h2 className="LcoyBoardList-title">{t('categories.boards')}</h2>
+            <span className="LcoyBoardList-hint">{t('categories.boards_hint')}</span>
           </header>
-          <ul className="LcoyBoards LcoyBoards--featured">{featured.map(({ tag, children, latest }) => boardView(tag, children, latest, true))}</ul>
-        </section>
-      )}
-
-      {rest.length > 0 && (
-        <section className="LcoyBoardSection">
-          <header className="LcoyBoardSection-head">
-            <h2 className="LcoyBoardSection-title">{featured.length > 0 ? t('categories.more_boards') : t('categories.all_boards')}</h2>
-            <span className="LcoyBoardSection-hint">{rest.length}</span>
-          </header>
-          <ul className="LcoyBoards">{rest.map(({ tag, children, latest }) => boardView(tag, children, latest))}</ul>
+          <ul className="LcoyBoardList">{ranked.map((row) => boardRowView(row))}</ul>
         </section>
       )}
 
