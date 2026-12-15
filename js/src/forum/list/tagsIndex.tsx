@@ -1,7 +1,8 @@
 /*
  * 版块索引（flarum/tags 的 /tags）：顶部是全站概览，接着是「正在讨论」
- * 里最新的几条回复，最后按热度排出每个版块——参考 XenForo 的节点列表
- * （图标 / 说明 / 统计 / 最后发表）与 Discourse 的彩色分类框。
+ * 里最新的几条回复，最后按管理员的排序列出每个版块——参考 XenForo
+ * 的节点列表（图标 / 说明 / 火苗热度 / 统计 / 最后发表）与 Discourse
+ * 的彩色分类框。
  */
 import app from 'flarum/forum/app';
 import Icon from 'flarum/common/components/Icon';
@@ -375,7 +376,7 @@ export default function tagsIndexView(tags: LcoyTag[]): Mithril.Children {
             </div>
           </dl>
           <span className="LcoyTagsHero-pattern" aria-hidden="true" />
-        </div>{' '}
+        </div>
       </header>
 
       {latestThreads.length > 0 && (

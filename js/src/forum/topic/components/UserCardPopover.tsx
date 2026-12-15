@@ -29,7 +29,6 @@ import { fullDate, shortAge, shortDate } from '../../utils/dates';
 import { t } from '../../utils/settings';
 import { profileImageStyle } from '../../thirdparty/profileCover';
 import { AUTHOR_FILTER_MAX_POSTS, authorPostCount, filterByAuthor } from '../authorFilter';
-import { userIcons } from '../../utils/userIcons';
 
 /** 卡片到头像的距离，以及到窗口边缘的距离。 */
 const GAP = 8;
@@ -246,15 +245,13 @@ class LcoyUserCard extends Component<LcoyUserCardAttrs> {
             </div>
 
             <div className="LcoyUserCard-names">
-              {/* 大号名称，同一行放图标（认证徽章），位于链接之外：
-                  这样徽章的 popover 可用，且不会跳转到资料页。状态只放在下方的胶囊里。 */}
+              {/* 大号名称，位于链接之外会失去点击跳转，因此直接放在链接里。
+                  只显示昵称（flarum/nicknames 的 displayName）：用户名不重复。 */}
               <div className="LcoyUserCard-nameLine">
                 <Link className="LcoyUserCard-name" href={app.route.user(user)} onclick={closeUserCard}>
                   <span className="LcoyUserCard-username">{user.displayName() || user.username()}</span>
                 </Link>
-                {userIcons(user, 'card')}
               </div>
-              {/* 只显示昵称（flarum/nicknames 的 displayName）：用户名不重复。 */}
             </div>
 
             <div className="LcoyUserCard-controls">

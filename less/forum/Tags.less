@@ -471,12 +471,19 @@
     margin: 0 -2px;
     padding: 2px;
     overflow: hidden;
+    // 两端渐隐：卡片进出视口时柔和收边，而不是被硬切。
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 22px, #000 calc(100% - 22px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 22px, #000 calc(100% - 22px), transparent);
   }
 
   .LcoyNow-track {
     display: flex;
     width: max-content;
     animation: lcoyNowScroll linear infinite;
+  }
+
+  // 只在可见并播放时才提升为合成层；滚出屏幕后释放。
+  &:not(.LcoyNow--offscreen) .LcoyNow-track {
     will-change: transform;
   }
 
@@ -524,6 +531,8 @@
 
     .LcoyNow-viewport {
       overflow-x: auto;
+      -webkit-mask-image: none;
+      mask-image: none;
     }
 
     .LcoyNow-list[aria-hidden='true'] {
@@ -740,6 +749,9 @@
   font-size: 0.78rem;
   line-height: 1.4;
   text-decoration: none;
+  transition:
+    border-color var(--lcoy-duration) var(--lcoy-ease),
+    background-color var(--lcoy-duration) var(--lcoy-ease);
 
   .LcoyCategorySymbol {
     width: 0.75em;
@@ -897,13 +909,24 @@
 }
 
 @media @phone {
+  // 手机首屏紧凑：缩小标题与统计，去掉装饰点阵，
+  // 让「正在讨论」早点出现在折叠线以上。
   .LcoyTagsHero {
-    gap: 16px;
-    padding: 20px;
+    gap: 14px;
+    padding: 16px 18px;
   }
 
   .LcoyTagsHero-title {
-    font-size: 1.6rem;
+    font-size: 1.45rem;
+  }
+
+  .LcoyTagsHero-description {
+    margin-top: 4px;
+  }
+
+  .LcoyTagsHero-activity {
+    margin-top: 8px;
+    font-size: 0.76rem;
   }
 
   .LcoyTagsHero-aside {
@@ -913,12 +936,21 @@
 
   .LcoyTagsHero-stats {
     width: 100%;
+    padding: 4px 2px;
   }
 
   .LcoyTagsHero-stat {
     flex: 1 1 0;
     min-width: 0;
-    padding: 4px 10px;
+    padding: 3px 8px;
+
+    dd {
+      font-size: 1.25rem;
+    }
+  }
+
+  .LcoyTagsHero-pattern {
+    display: none;
   }
 
   .LcoyBoardRow {
@@ -941,13 +973,15 @@
     font-size: 1rem;
   }
 
+  // 统计跟着内容走，不再拉成整条灰底；和名称列左侧对齐。
   .LcoyBoardRow-stats {
     order: 3;
-    flex: 1 1 100%;
+    flex: 0 0 auto;
+    max-width: calc(100% - 52px);
     margin-left: 52px;
 
     > div {
-      min-width: 46px;
+      min-width: 44px;
       padding: 2px 10px;
     }
 
@@ -963,6 +997,13 @@
 
   .LcoyNow-list {
     gap: 8px;
+  }
+}
+
+// 更窄的手机：统计不抢名称的宽度，落到名称下方并保持紧凑。
+@media (max-width: 479px) {
+  .LcoyBoardRow-main {
+    flex: 1 1 calc(100% - 52px);
   }
 }
 

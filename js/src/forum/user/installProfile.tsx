@@ -40,7 +40,6 @@ import { forumBool, t } from '../utils/settings';
 import { currentTab, tabUrl, TAB_ICONS, visibleTabs } from './preferences/tabs';
 import { isTagsEnabled } from '../utils/tags';
 import PostListState from 'flarum/forum/states/PostListState';
-import { userIcons } from '../utils/userIcons';
 import { userCoverUrl } from '../thirdparty/profileCover';
 
 /** 改由统计行显示的 UserCard 条目。 */
@@ -395,15 +394,13 @@ function extendProfileHero() {
 
 /**
  * 以粗体显示的超大昵称（flarum/nicknames 的 displayName，与帖子中一致），
- * 同一行放图标（认证徽章、utils/userIcons）和徽章。
- * 只显示昵称：用户名不在这里重复出现。
+ * 同一行放徽章。只显示昵称：用户名不在这里重复出现。
  */
 function identity(user: User, badges: Mithril.Children = null): Mithril.Children {
   return (
     <div className="LcoyUserHero-names">
       <h1 className="UserCard-identity LcoyUserHero-username">
         <span className="username">{user.displayName() || user.username()}</span>
-        {userIcons(user, 'profile')}
         {badges}
       </h1>
     </div>

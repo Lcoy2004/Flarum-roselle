@@ -15,7 +15,6 @@ import type Post from 'flarum/common/models/Post';
 
 import { fullDate, shortAge } from '../../utils/dates';
 import { t } from '../../utils/settings';
-import { userIcons } from '../../utils/userIcons';
 
 export interface EmbeddedPostAttrs extends ComponentAttrs {
   post: Post;
@@ -39,7 +38,6 @@ export default class EmbeddedPost extends Component<EmbeddedPostAttrs> {
         <div className="LcoyEmbeddedPost-main">
           <header className="LcoyEmbeddedPost-header">
             <span className="LcoyEmbeddedPost-name">{username(user || null)}</span>
-            {userIcons(user || null, 'embedded')}
             <Link className="LcoyEmbeddedPost-link" href={app.route.post(post)} title={t('topic.embedded.go_to_post')}>
               {time ? (
                 <time dateTime={time.toISOString()} title={fullDate(time)}>

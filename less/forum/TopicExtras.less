@@ -749,8 +749,7 @@ button.LcoyTopicMap-stat {
   padding-left: 1.25em;
 }
 
-// 大号名称与图标（验证徽章，utils/
-// userIcons）在同一行，与名称高度居中对齐。
+// 大号名称行：允许名称收缩省略，并保持垂直居中。
 .LcoyUserCard-nameLine {
   display: flex;
   align-items: center;
@@ -759,10 +758,6 @@ button.LcoyTopicMap-stat {
   font-size: 2.0736em;
   font-weight: 700;
   line-height: 1.2;
-
-  .LcoyUserIcons {
-    flex-shrink: 0;
-  }
 }
 
 .LcoyUserCard-name {

@@ -823,44 +823,13 @@
 }
 
 // ---------------------------------------------------------------------
-// 名称后的图标（utils/userIcons：验证徽章、状态
-// emoji）——Discourse 的 "poster icons"：在文字行中，与其
-// 同尺寸，紧接名称之后，不推动名称。
+// 帖子页头：名称行内的元素垂直居中，长名称可收缩省略。
 // ---------------------------------------------------------------------
-.LcoyUserIcons {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25em;
-  flex-shrink: 0;
-  line-height: 1;
-  vertical-align: middle;
-  font-weight: normal;
-}
-
 .LcoyTopic .Post-header .PostUser-name {
   display: inline-flex;
   align-items: center;
   gap: 0.25em;
   min-width: 0;
-
-}
-
-.LcoyReplyTo .LcoyUserIcons {
-  margin-left: -0.1em;
-}
-
-// 嵌入帖子中名称曾把日期推到右侧：现在推动的
-// 是名称之后的图标。
-.LcoyEmbeddedPost-header {
-  .LcoyEmbeddedPost-name:has(+ .LcoyUserIcons) {
-    margin-right: 0;
-  }
-
-  .LcoyUserIcons {
-    align-self: center;
-    margin-left: ~"calc(0.25em - var(--lcoy-space-2))";
-    margin-right: auto;
-  }
 }
 
 // ---------------------------------------------------------------------

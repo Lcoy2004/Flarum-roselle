@@ -20,7 +20,6 @@ import Separator from 'flarum/common/components/Separator';
 import Tooltip from 'flarum/common/components/Tooltip';
 import CommentPost from 'flarum/forum/components/CommentPost';
 import PostMeta from 'flarum/forum/components/PostMeta';
-import PostUser from 'flarum/forum/components/PostUser';
 import PostEdited from 'flarum/forum/components/PostEdited';
 import PostControls from 'flarum/forum/utils/PostControls';
 import DiscussionControls from 'flarum/forum/utils/DiscussionControls';
@@ -41,7 +40,6 @@ import { fullDate, shortAge } from '../utils/dates';
 import { isExtensionEnabled, t } from '../utils/settings';
 import { copyText } from '../utils/clipboard';
 import { decorateQuotes } from './quotes';
-import { userIcons } from '../utils/userIcons';
 import { heartIcon, openWhoReacted, type ReactorEntry } from './components/WhoReactedPopover';
 
 /** 已向服务器请求过的被回复帖子（避免每次重绘都重新请求）。 */
@@ -83,18 +81,6 @@ export default function installPosts(): void {
         {badges.length ? <ul className="LcoyPostAvatar-flair badges">{listItems(badges)}</ul> : null}
       </div>
     );
-  });
-
-  // 名字后的图标（认证徽章、状态 emoji：见 utils/userIcons）
-  // 放在作者链接之外、名字所在行：点击它们不会打开卡片，
-  // 徽章的 popover 也能正常工作。
-  extend(PostUser.prototype, 'userViewItems', function (this: any, items: ItemList<Mithril.Children>, user: User) {
-    const icons = userIcons(user, 'post');
-    const name = items.has('postUser-name') ? (items.get('postUser-name') as any) : null;
-
-    if (!icons || !name || !Array.isArray(name.children)) return;
-
-    items.setContent('postUser-name', m(name.tag, name.attrs, [...name.children, icons]));
   });
 
   // 带头部的引用以及被隐藏的“回复给”提及：直接操作已渲染的
@@ -262,7 +248,6 @@ function buildHeader(post: any, items: ItemList<Mithril.Children>) {
         {line ? <span className="LcoyReplyTo-label">{t('topic.post.reply_to_label')}</span> : null}
         {parentUser ? <Avatar user={parentUser} /> : null}
         <span className="LcoyReplyTo-name">{name}</span>
-        {userIcons(parentUser || null, 'replyTo')}
       </button>,
       5
     );
