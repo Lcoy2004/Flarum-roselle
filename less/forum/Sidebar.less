@@ -56,6 +56,27 @@ html.Lcoy--overlayLock body {
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 0 var(--lcoy-space-2) var(--lcoy-space-4);
+  // 侧栏滚动条保持低调：只在本区域覆盖站点的装饰性滚动条，
+  // 用中性细条，悬停时略微加深。
+  scrollbar-width: thin;
+  scrollbar-color: ~"color-mix(in srgb, var(--lcoy-primary-medium) 40%, transparent)" transparent;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: ~"color-mix(in srgb, var(--lcoy-primary-medium) 40%, transparent)";
+  }
+
+  &:hover::-webkit-scrollbar-thumb {
+    background: ~"color-mix(in srgb, var(--lcoy-primary-medium) 62%, transparent)";
+  }
 }
 
 // 全宽的"新话题"位于顶部（仅登录用户可见，与

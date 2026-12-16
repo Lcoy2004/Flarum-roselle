@@ -29,16 +29,20 @@ export default class MobileNav extends Component {
   items(): NavItem[] {
     const user = app.session.user;
     const path = m.route.get() || '/';
+    const routeName = app.current?.get?.('routeName');
     const tags = isExtensionEnabled('flarum-tags');
     const login = app.route('lcoy.login');
+    const indexHref = app.route('index');
 
     return [
       {
         key: 'index',
         icon: 'fas fa-comments',
         label: t('mobile_nav.discussions'),
-        href: app.route('index'),
-        active: path === '/' || path.startsWith('/?'),
+        href: indexHref,
+        // 首页可以被重定向到标签页（default_route）：按路由名判断，
+        // 否则访问 / 时「讨论」和「版块」会同时命中，或者只剩错误的一项。
+        active: routeName === 'index' || (!routeName && (path === indexHref || path.startsWith(`${indexHref}?`))),
       },
       ...(tags
         ? [
@@ -47,7 +51,7 @@ export default class MobileNav extends Component {
               icon: 'fas fa-tag',
               label: t('mobile_nav.tags'),
               href: app.route('tags'),
-              active: path.startsWith('/tags'),
+              active: routeName === 'tags' || (!routeName && path.startsWith('/tags')),
             },
           ]
         : []),

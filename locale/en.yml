@@ -907,7 +907,7 @@ lcoy-roselle:
     mobile_nav:
       label: Main navigation
       discussions: Discussions
-      tags: Tags
+      tags: Boards
       compose: Post
       notifications: Notifications
       profile: Profile
@@ -924,10 +924,10 @@ lcoy-roselle:
       newest: New
       unread: Unread
       top: Top
-      categories_link: Tags
+      categories_link: Boards
       more: More sorts
       sort_label: Choose the list
-      categories: tags
+      categories: boards
       subcategories: child tags
       tags: secondary tags
       new_topic: Start a Discussion
@@ -943,8 +943,8 @@ lcoy-roselle:
       topics: Discussions
       latest: Latest
       last_activity: Last activity
-      tags_title: Tags
-      tags_index_description: Browse the community by board, or jump straight into a tag.
+      tags_title: Boards
+      tags_index_description: Browse all boards, or jump into a tag for a narrower topic.
       boards: Boards
       tags: Tags
       heat_hint: More flames, more activity
@@ -1042,9 +1042,9 @@ lcoy-roselle:
       topics: All Discussions
       my_posts: My posts
       more: More
-      categories: Tags
+      categories: Boards
       tags: Secondary tags
-      all_tags: All tags
+      all_tags: All boards
       recommendations: Recommended
       recommendation_recommended: Recommended
       recommendation_latest: Latest

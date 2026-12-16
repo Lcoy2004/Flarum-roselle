@@ -116,8 +116,8 @@
   font-size: 1rem;
 }
 
-// 横幅：标题与说明在左，版块 / 标签计数在右；底色是一层很淡的
-// 品牌色，右下角一枚圆环作为装饰。
+// 横幅：左侧标题、说明与活跃信息，右侧版块 / 标签计数。
+// 中窄屏时计数落到底部通栏三等分；底色是一层很淡的品牌色。
 .LcoyTagsHero {
   position: relative;
   isolation: isolate;
@@ -125,30 +125,19 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 20px 24px;
+  gap: 18px 28px;
   margin: 4px 0 16px;
-  padding: 26px 28px;
+  padding: 24px 28px;
   overflow: hidden;
   border: 1px solid ~"color-mix(in srgb, var(--lcoy-accent) 16%, var(--lcoy-border))";
   border-radius: var(--lcoy-radius-large);
   background:
     radial-gradient(120% 160% at 100% 0%, var(--lcoy-blob-1), transparent 62%),
     linear-gradient(130deg, ~"color-mix(in srgb, var(--lcoy-accent) 7%, var(--lcoy-surface))", var(--lcoy-surface) 58%);
-
-  &::after {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    right: -70px;
-    bottom: -110px;
-    width: 220px;
-    height: 220px;
-    border: 28px solid ~"color-mix(in srgb, var(--lcoy-accent) 7%, transparent)";
-    border-radius: 50%;
-  }
 }
 
 .LcoyTagsHero-copy {
+  flex: 1 1 320px;
   min-width: 0;
 }
 
@@ -204,25 +193,31 @@
   box-shadow: 0 0 0 3px ~"color-mix(in srgb, var(--online-user-circle-color, var(--lcoy-success)) 16%, transparent)";
 }
 
+// 统计：不套外框，用竖线分隔的一组数字，和标题处在同一视觉面上。
 .LcoyTagsHero-stats {
   display: flex;
   align-items: stretch;
   margin: 0;
-  padding: 6px 4px;
-  border: 1px solid var(--lcoy-border);
-  border-radius: 14px;
-  background: ~"color-mix(in srgb, var(--lcoy-surface) 78%, transparent)";
+  padding: 0;
 }
 
 .LcoyTagsHero-stat {
   display: flex;
   // 数字在上、标签在下；DOM 里是 dt → dd，读屏顺序才是「版块 8」。
   flex-direction: column-reverse;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   gap: 2px;
-  min-width: 84px;
-  padding: 4px 18px;
+  min-width: 76px;
+  padding: 0 18px;
+
+  &:first-child {
+    padding-left: 0;
+  }
+
+  &:last-child {
+    padding-right: 0;
+  }
 
   & + & {
     border-left: 1px solid var(--lcoy-border);
@@ -231,7 +226,7 @@
   dd {
     margin: 0;
     color: var(--lcoy-primary);
-    font-size: 1.6rem;
+    font-size: 1.65rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.02em;
@@ -246,24 +241,30 @@
   }
 }
 
-// 右侧：计数在上，底部是一条渐隐的点阵装饰。
+// 右侧：宽屏靠右；换行后由下方断点切成通栏。
 .LcoyTagsHero-aside {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 10px;
+  flex: 0 0 auto;
+  min-width: 0;
+  margin-left: auto;
 }
 
-// 装饰图案：暖色点阵向两端渐隐，呼应火苗，不指向任何用户。
-.LcoyTagsHero-pattern {
-  align-self: flex-end;
-  width: 96px;
-  height: 16px;
-  opacity: 0.5;
-  background-image: radial-gradient(circle, var(--lcoy-heat-med) 1.3px, transparent 1.4px);
-  background-size: 8px 8px;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
+// 平板及以下：统计换成横幅底部的通栏三等分，不再挤在左侧。
+@media (max-width: 1023px) {
+  .LcoyTagsHero-aside {
+    flex: 1 1 100%;
+    margin-left: 0;
+  }
+
+  .LcoyTagsHero-stats {
+    padding-top: 14px;
+    border-top: 1px solid var(--lcoy-border);
+  }
+
+  .LcoyTagsHero-stat {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 14px;
+  }
 }
 
 // ---------------------------------------------------------------------
@@ -909,8 +910,7 @@
 }
 
 @media @phone {
-  // 手机首屏紧凑：缩小标题与统计，去掉装饰点阵，
-  // 让「正在讨论」早点出现在折叠线以上。
+  // 手机首屏紧凑：缩小标题与统计，让「正在讨论」早点出现在折叠线以上。
   .LcoyTagsHero {
     gap: 14px;
     padding: 16px 18px;
@@ -929,28 +929,16 @@
     font-size: 0.76rem;
   }
 
-  .LcoyTagsHero-aside {
-    align-items: stretch;
-    width: 100%;
-  }
-
   .LcoyTagsHero-stats {
-    width: 100%;
-    padding: 4px 2px;
+    padding-top: 12px;
   }
 
   .LcoyTagsHero-stat {
-    flex: 1 1 0;
-    min-width: 0;
-    padding: 3px 8px;
+    padding: 0 10px;
 
     dd {
-      font-size: 1.25rem;
+      font-size: 1.3rem;
     }
-  }
-
-  .LcoyTagsHero-pattern {
-    display: none;
   }
 
   .LcoyBoardRow {

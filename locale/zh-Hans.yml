@@ -907,7 +907,7 @@ lcoy-roselle:
     mobile_nav:
       label: 主导航
       discussions: 讨论
-      tags: 标签
+      tags: 版块
       compose: 发帖
       notifications: 通知
       profile: 我的
@@ -924,10 +924,10 @@ lcoy-roselle:
       newest: 新帖
       unread: 未读
       top: 最佳
-      categories_link: 标签
+      categories_link: 版块
       more: 更多排序
       sort_label: 选择列表
-      categories: 标签
+      categories: 版块
       subcategories: 子标签
       tags: 二级标签
       new_topic: 发起讨论
@@ -943,8 +943,8 @@ lcoy-roselle:
       topics: 讨论
       latest: 最新
       last_activity: 最近更新
-      tags_title: 标签
-      tags_index_description: 按版块浏览社区内容，或直接进入你感兴趣的标签。
+      tags_title: 版块
+      tags_index_description: 浏览全部版块，或从标签进入细分话题。
       boards: 版块
       tags: 标签
       heat_hint: 火苗越多越活跃
@@ -1042,9 +1042,9 @@ lcoy-roselle:
       topics: 全部讨论
       my_posts: 我的帖子
       more: 更多
-      categories: 标签
+      categories: 版块
       tags: 二级标签
-      all_tags: 全部标签
+      all_tags: 全部版块
       recommendations: 推荐
       recommendation_recommended: 推荐
       recommendation_latest: 最新

@@ -375,7 +375,6 @@ export default function tagsIndexView(tags: LcoyTag[]): Mithril.Children {
               <dd>{people.size}</dd>
             </div>
           </dl>
-          <span className="LcoyTagsHero-pattern" aria-hidden="true" />
         </div>
       </header>
 
