@@ -11,8 +11,9 @@ lcoy-roselle:
       colors_link: Change the color in Appearance
       section_font: Font
       font_label: Forum font
-      font_help: The typeface used across the whole forum. Inter and Plus Jakarta Sans ship with the theme and cover Latin scripts; the system font downloads nothing and covers every script.
-      font_inter: 'Inter: theme default'
+      font_help: Follows the site and custom CSS by default, overriding no font, size or line height. Only an explicit choice here overrides the forum font with a theme-provided one.
+      font_inherit: Follow site (no override)
+      font_inter: Inter
       font_jakarta: Plus Jakarta Sans
       font_system: System font
       font_notice: Changing the font recompiles the forum CSS, so saving takes a few seconds.

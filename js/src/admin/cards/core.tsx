@@ -88,18 +88,19 @@ const CORE_CARDS: CardDef[] = [
         {/* AdminSelect 在 `change` 时保存：每次保存这个键都会重新编译
             论坛 CSS（它是 LESS 变量），所以不要按按键保存。 */}
         <AdminSelect
-          settingKey="lcoy.font"
+          settingKey="lcoy.font_family"
           label={trans(`${KEY}.font_label`, '论坛字体')}
           help={trans(
             `${KEY}.font_help`,
-            '整个论坛使用的字体。Inter 和 Plus Jakarta Sans 随主题提供，覆盖拉丁字母；系统字体不下载任何文件，覆盖所有文字。'
+            '默认跟随站点与自定义 CSS，不覆盖字体、字号与行高。只有在这里明确选择时，才会用主题提供的字体覆盖论坛字体：Inter 和 Plus Jakarta Sans 覆盖拉丁字母，系统字体不下载文件、覆盖所有文字。'
           )}
           options={{
-            inter: trans(`${KEY}.font_inter`, 'Inter：主题默认'),
+            inherit: trans(`${KEY}.font_inherit`, '跟随站点（不覆盖）'),
+            inter: trans(`${KEY}.font_inter`, 'Inter'),
             jakarta: trans(`${KEY}.font_jakarta`, 'Plus Jakarta Sans'),
             system: trans(`${KEY}.font_system`, '系统字体'),
           }}
-          default="inter"
+          default="inherit"
         />
         <AdminNotice>{trans(`${KEY}.font_notice`, '更改字体会重新编译论坛 CSS，因此保存需要几秒钟。')}</AdminNotice>
       </>

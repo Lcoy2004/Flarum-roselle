@@ -160,11 +160,12 @@ $forumSettings = [
 ];
 
 // 颜色没有自己的配置项：主题从 Flarum 的主色（外观）派生整套调色板，
-// 就像 Discourse 的 Horizon 使用其 "tertiary" 一样。只有字体变成 LESS 变量，
-// 它的默认值放在这里而不是 LESS 中：配置变量在扩展的样式表之前加载，
-// 而在样式表中声明的默认值会覆盖管理员选择的值。
+// 就像 Discourse 的 Horizon 使用其 "tertiary" 一样。页面背景色与字体
+// 默认都跟随站点 / 自定义 CSS，主题只有在管理员显式选择字体时才覆盖
+// 字体族。字体是 LESS 变量，默认值放在这里而不是 LESS 中：配置变量在
+// 扩展的样式表之前加载，而在样式表中声明的默认值会覆盖管理员选择的值。
 $settings = (new Extend\Settings())
-    ->default(FontFamily::SETTING, FontFamily::INTER)
+    ->default(FontFamily::SETTING, FontFamily::INHERIT)
     ->registerLessConfigVar('config-lcoy-font', FontFamily::SETTING, FontFamily::class)
     // 使用 SVG 的加载指示器（less/forum/Loader.less）：图形以 `data:` 形式
     // 写入样式表，每个键都会在变更时重新编译该样式表。

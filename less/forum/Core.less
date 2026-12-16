@@ -7,14 +7,10 @@
 // 图片）会按原样出现在背景中。这正是后台的"着色
 // 背景"不再绘制页面渐变的原因——它只对装饰性
 // 部件（.LcoyBackdrop）和卡片边框生效。
+// 排版交给站点：不覆盖字体族、字号、行高与字重。管理员若在主题设置里
+// 显式选了字体，才在 body 上覆盖字体族；其余情况沿用 Flarum 与自定义 CSS。
 body {
-  font-family: var(--lcoy-font);
-  // 16px，行高 1.4，与 Discourse 的 body 一致。
-  font-size: 16px;
-  line-height: 1.4;
-  color: var(--lcoy-primary);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  .lcoy-font(@config-lcoy-font);
 }
 
 // Meta 上浮在内容背后的彩色模糊色块
@@ -61,7 +57,6 @@ body {
 .Lcoy {
   h1, h2, h3, h4, h5, h6 {
     color: var(--lcoy-primary);
-    font-family: var(--lcoy-font);
   }
 
   // 没有头像图片时，核心用 `--avatar-bg`（按名字推导的颜色）画底色，
@@ -77,11 +72,6 @@ body {
   [data-theme^=dark] & .Avatar:not(:has(img)) {
     background-color: ~"oklch(from var(--avatar-bg, var(--lcoy-primary-300)) 26% calc(c * 0.6) h)";
     color: ~"oklch(from var(--avatar-bg, var(--lcoy-primary-300)) 88% calc(c * 0.55) h)";
-  }
-
-  // 文本框和按钮继承主题字体，而非系统字体。
-  button, input, select, textarea {
-    font-family: inherit;
   }
 
   ::selection {
@@ -116,7 +106,7 @@ kbd {
   border-radius: 4px;
   background: var(--lcoy-surface);
   color: var(--lcoy-primary-high);
-  font-family: var(--lcoy-font);
+  font-family: inherit;
   font-size: var(--lcoy-font-down-1);
   line-height: 1.4;
   text-align: center;

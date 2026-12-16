@@ -8,24 +8,27 @@
 // (`oklch(from …)`)，并用 ~"" 转义，因为 less.php 无法解析它。
 //
 // 约定：主题令牌以 `--lcoy-` 开头。核心令牌
-// (--body-bg、--control-bg…) 在本文件末尾被重定义，使得
+// (--control-bg、--text-color…) 在本文件末尾被重定义，使得
 // 主题未重新绘制的一切（弹窗、扩展的下拉菜单）都直接呈现
-// Discourse 的观感。
+// Discourse 的观感。页面背景（--body-bg）不在此列：它归站点
+// 与自定义 CSS 所有。
 // =====================================================================
 
+// 只有管理员显式选择字体时才输出 font-family；默认 inherit 不覆盖
+// 站点 / 自定义 CSS 的排版（字号、行高也都不在这里强制）。
 .lcoy-font(inter) {
-  --lcoy-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 .lcoy-font(jakarta) {
-  --lcoy-font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 .lcoy-font(system) {
-  --lcoy-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Ubuntu, Cantarell, Oxygen, Roboto, Helvetica, Arial, sans-serif;
+}
+.lcoy-font(inherit) {
 }
 
 :root {
-  .lcoy-font(@config-lcoy-font);
-
   // 尺寸（meta.discourse.org，1440px，1:1 比例）
   --lcoy-header-height: 52px;
   --lcoy-sidebar-width: 280px;
@@ -241,9 +244,8 @@
 // ---------------------------------------------------------------------
 [data-theme^=light],
 [data-theme^=dark] {
-  --body-bg: var(--lcoy-surface);
-  --body-bg-shaded: var(--lcoy-primary-very-low);
-  --body-bg-light: var(--lcoy-surface);
+  // --body-bg / --body-bg-shaded / --body-bg-light 保持 Flarum 核心的值：
+  // 管理员在「外观」或自定义 CSS 里调整背景色时直接生效，主题不覆盖。
   --text-color: var(--lcoy-primary);
   --heading-color: var(--lcoy-primary);
   --muted-color: var(--lcoy-primary-high);
