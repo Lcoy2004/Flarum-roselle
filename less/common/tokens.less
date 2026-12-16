@@ -219,7 +219,6 @@
   --lcoy-hover-accent-text: var(--lcoy-accent);
   --lcoy-accent-hover: ~"oklch(from var(--lcoy-accent) calc(l * 0.81) c h)"; // --tertiary-hover
   --lcoy-header-button-bg: var(--lcoy-accent);
-  --lcoy-page-bg: ~"oklch(from var(--lcoy-accent) 97.8% calc(c * 0.035) h)";
   --lcoy-card-shadow: ~"0 1px 2px oklch(from var(--lcoy-accent) l c h / 0.07), 0 16px 40px -20px oklch(from var(--lcoy-accent) l c h / 0.55)";
   --lcoy-panel-shadow: 0 0 30px -2px rgba(0, 0, 0, 0.5);
   --lcoy-cloak: rgba(0, 0, 0, 0.3);
@@ -233,10 +232,26 @@
   --lcoy-hover-accent-text: ~"oklch(from var(--lcoy-accent) 73% calc(c * 0.65) h)";
   --lcoy-accent-hover: ~"oklch(from var(--lcoy-accent) calc(l * 0.81) c h)";
   --lcoy-header-button-bg: var(--lcoy-accent-hover);
-  --lcoy-page-bg: #000;
   --lcoy-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.55), 0 16px 40px -20px rgba(0, 0, 0, 0.9);
   --lcoy-panel-shadow: 0 0 30px -2px rgba(0, 0, 0, 0.5);
   --lcoy-cloak: rgba(0, 0, 0, 0.3);
+}
+
+// ---------------------------------------------------------------------
+// 页面背景与装饰光晕：由主题色派生，且保持易覆盖
+//
+// 用 :where() 把优先级降到 0，站点自定义 CSS 里任何普通的
+// `:root { --lcoy-page-bg: … }` 或 `:root { --brand-glow: … }`
+// 都能直接覆盖，无需 !important。
+// ---------------------------------------------------------------------
+:where([data-theme^=light]) {
+  --lcoy-page-bg: ~"oklch(from var(--lcoy-accent) 97.8% calc(c * 0.035) h)";
+  --brand-glow: ~"oklch(from var(--lcoy-accent) 72% calc(c * 0.55) h / 0.16)";
+}
+
+:where([data-theme^=dark]) {
+  --lcoy-page-bg: ~"oklch(from var(--lcoy-accent) 7% calc(c * 0.3) h)";
+  --brand-glow: ~"oklch(from var(--lcoy-accent) 42% calc(c * 0.5) h / 0.14)";
 }
 
 // ---------------------------------------------------------------------
@@ -244,8 +259,13 @@
 // ---------------------------------------------------------------------
 [data-theme^=light],
 [data-theme^=dark] {
-  // --body-bg / --body-bg-shaded / --body-bg-light 保持 Flarum 核心的值：
-  // 管理员在「外观」或自定义 CSS 里调整背景色时直接生效，主题不覆盖。
+  // 页面背景跟随主题色，而不是 Flarum 次要色推导出的蓝灰。
+  // 要换背景：覆盖 `--lcoy-page-bg`（推荐，主题内所有底层表面一起变）
+  // 或像平时一样写自定义 CSS。
+  --body-bg: var(--lcoy-page-bg);
+  --body-bg-shaded: var(--lcoy-primary-very-low);
+  --body-bg-light: var(--lcoy-surface);
+  --body-bg-faded: ~"color-mix(in srgb, var(--lcoy-page-bg) 93%, transparent)";
   --text-color: var(--lcoy-primary);
   --heading-color: var(--lcoy-primary);
   --muted-color: var(--lcoy-primary-high);

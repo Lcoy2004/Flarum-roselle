@@ -1,5 +1,14 @@
 # 更新日志
 
+## 2.19.1（2026-12-16）
+
+修复页面背景偏蓝，并保留高自定义。
+
+- 页面背景重新由主题色派生（`--lcoy-page-bg`）：浅色为极淡主题色，深色为带一点主题色的近黑，不再跟随 Flarum 次要色变成蓝灰。
+- 覆盖 Flarum 首屏关键 CSS 里 `[data-theme^=dark] body` 的蓝灰底色；`--body-bg`、`--body-bg-shaded`、`--body-bg-light`、`--body-bg-faded` 一并跟随主题，其他核心部件同步协调。
+- `--lcoy-page-bg` 与 `--brand-glow` 用 `:where()` 零优先级定义，自定义 CSS 里直接写 `:root { --lcoy-page-bg: … }` 或覆盖 `--brand-glow` 即可，无需 `!important`。
+- `--brand-glow` 默认由主题色派生，`body::after` 光晕不再回退到偏蓝的默认色。
+
 ## 2.19.0（2026-12-16）
 
 把字体与页面背景交还给站点，不覆盖自定义 CSS。
