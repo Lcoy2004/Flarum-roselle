@@ -21,6 +21,7 @@
         "source": "https://gitee.com/lcoy/Flarum-roselle"
     },
     "require": {
+        "php": "^8.3",
         "flarum/core": "^2.0.0"
     },
     "require-dev": {
