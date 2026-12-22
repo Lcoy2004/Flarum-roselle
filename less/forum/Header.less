@@ -18,7 +18,9 @@
     // 边框：页头仍保持 52px。
     box-shadow: 0 0 0 1px var(--lcoy-primary-low) !important;
     z-index: var(--zindex-header);
-    transition: background 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    // 只有背景会变（主题切换、滚动态）：阴影恒为 1px 环，
+    // 不放进过渡列表，避免无谓的阴影重绘。
+    transition: background 0.15s ease-in-out;
 
     // .d-header 的网格：Logo 与主导航紧贴左侧（与 Flarum 默认一样
     // 从标题之后接着排），中间列留给搜索，右侧控件靠右。

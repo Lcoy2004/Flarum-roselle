@@ -552,6 +552,15 @@
   }
 }
 
+// 减少动效：加载更多通知的圆环补全为整环并缓慢呼吸，
+// 不旋转，仍能表达"进行中"（keyframes 在 Motion.less）。
+@media (prefers-reduced-motion: reduce) {
+  .LcoyUserMenu-spinner {
+    border-right-color: var(--lcoy-primary-low);
+    animation: lcoy-breathe 2.4s ease-in-out infinite;
+  }
+}
+
 // ---------------------------------------------------------------------
 // 个人资料标签页（`#quick-access-profile`）：会话菜单的条目
 // 排成最高 3.25em 的行，灰色图标和普通标签。
