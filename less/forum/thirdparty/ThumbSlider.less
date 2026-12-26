@@ -23,7 +23,9 @@
   outline-offset: -1px;
 
   // 有图（或占位图）时扩展会去掉 --probing；这里把它的深色卡片换掉。
+  // --reserved 是 2.3.0 新增的"小副本尚未就绪"占位态，一并去掉底色与阴影。
   &--ready,
+  &--reserved,
   &--fallback {
     background: transparent;
     box-shadow: none;

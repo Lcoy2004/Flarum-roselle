@@ -10,8 +10,11 @@
  * （less/forum/thirdparty/ThumbSlider.less）。
  *
  * 赋值必须发生在模块求值时：initializer 要等 app.boot() 才执行，而所有
- * 扩展模块在那之前都已经加载完。`version` 是扩展在 2.2.0 里的布局版本，
- * 只用于避免它打出「版本漂移」的警告。
+ * 扩展模块在那之前都已经加载完。
+ *
+ * 扩展检查的是 `installed && version >= LAYOUT_VERSION`（2.3.0 里该常量为
+ * 7），并且会在每次版本升级时递增。这里用最大安全整数，而不是跟随它写死
+ * 某个版本号：无论扩展如何升级，它那套行布局都会被跳过，行布局始终归主题。
  */
 const extensions = (window as any).flarum?.extensions;
 
@@ -20,5 +23,5 @@ const extensions = (window as any).flarum?.extensions;
 if (!extensions || 'tryhackx-thumb-sliders' in extensions) {
   const global = window as any;
 
-  global.tryhackxDLL = { ...(global.tryhackxDLL || {}), installed: true, version: 5 };
+  global.tryhackxDLL = { ...(global.tryhackxDLL || {}), installed: true, version: Number.MAX_SAFE_INTEGER };
 }
