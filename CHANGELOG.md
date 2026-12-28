@@ -1,5 +1,14 @@
 # 更新日志
 
+## 2.20.0（2026-12-28）
+
+升级前端工具链，统一过渡令牌，并打磨交互细节。
+
+- 依赖升级：lucide 1.70 → 1.96、eslint 10.14 → 10.17、@typescript-eslint/parser 8.72 → 8.77、webpack 5.112 → 5.114、webpack-cli 7.3.1 → 7.3.4、prettier 3.9.10 → 3.10.3、flarum-webpack-config 3.1.2 → 3.1.3。typescript 7 与 webpack-cli 8 为 major 版本，暂不跟进。
+- 过渡令牌：论坛端 38 处硬编码的 transition 时长（0.15s / 0.18s / 0.2s / 0.25s / 250ms）统一改用 `--lcoy-duration` / `--lcoy-duration-slow`，并为未指定缓动的项补上 `--lcoy-ease`（原本有明确缓动的保持原样），交互节奏更一致顺滑。
+- 减少动效补漏：`prefers-reduced-motion: reduce` 下 `--lcoy-duration-slow` 之前没有降为 1ms，使用 slow 令牌的过渡仍会播放；现在与 `--lcoy-duration` 一同归零。
+- 危险按钮补齐按压态（`:active` 比悬停再暗一档），与主按钮的反馈层级一致。
+
 ## 2.19.4（2026-12-26）
 
 重新适配 tryhackx/flarum-thumb-sliders 2.3.0。

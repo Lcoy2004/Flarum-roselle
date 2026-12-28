@@ -209,7 +209,7 @@
       .Scrubber-before,
       .Scrubber-after,
       .Scrubber-handle {
-        transition: height 0.15s ease-out;
+        transition: height var(--lcoy-duration) ease-out;
       }
     }
 
@@ -388,7 +388,7 @@
       background: var(--lcoy-accent-low);
       transform: scaleX(var(--lcoy-progress, 0));
       transform-origin: left center;
-      transition: transform 0.15s ease-out;
+      transition: transform var(--lcoy-duration) ease-out;
     }
 
     .Scrubber-index,

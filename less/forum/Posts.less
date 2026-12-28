@@ -351,7 +351,7 @@
     font-weight: 600;
     line-height: 1.2;
     vertical-align: baseline;
-    transition: background-color 0.15s;
+    transition: background-color var(--lcoy-duration) var(--lcoy-ease);
 
     &:hover {
       background: ~"color-mix(in oklch, var(--color, var(--lcoy-primary-medium)) 20%, var(--lcoy-surface))";
@@ -1468,7 +1468,7 @@
 .LcoyTopic .EventPost {
   .Post-controls {
     opacity: 0;
-    transition: opacity 0.15s;
+    transition: opacity var(--lcoy-duration) var(--lcoy-ease);
 
     // 尺寸在下方（"…" 位于文字行中）统一为 24px。
     .Dropdown-toggle {

@@ -65,7 +65,7 @@ pre.LcoyCodeBlock {
   .LcoyCodeButton:not(.LcoyCodeButton--done) {
     visibility: hidden;
     opacity: 0;
-    transition: 0.2s;
+    transition: var(--lcoy-duration) var(--lcoy-ease);
   }
 
   pre.LcoyCodeBlock:hover .LcoyCodeButton,
@@ -103,7 +103,7 @@ pre.LcoyCodeBlock {
   justify-content: center;
   transform: translateY(-50%);
   opacity: 0;
-  transition: opacity 0.25s;
+  transition: opacity var(--lcoy-duration-slow) var(--lcoy-ease);
   text-decoration: none;
 
   &::before {
@@ -165,7 +165,7 @@ pre.LcoyCodeBlock {
     font-size: var(--lcoy-font-down-1);
     opacity: 0;
     visibility: visible;
-    transition: 0.25s ease-in-out opacity;
+    transition: var(--lcoy-duration-slow) ease-in-out opacity;
   }
 }
 
@@ -383,7 +383,7 @@ details.LcoySpoiler {
   vertical-align: middle;
   color: var(--lcoy-primary-medium);
   opacity: 0;
-  transition: opacity 0.15s;
+  transition: opacity var(--lcoy-duration) var(--lcoy-ease);
 
   .DiscussionHero:hover &,
   &:focus-visible {

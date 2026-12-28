@@ -253,7 +253,7 @@
   --tooltip-arrow-width: 10px;
   font-size: 16px;
   line-height: 1.4;
-  transition: opacity 0.15s ease-in;
+  transition: opacity var(--lcoy-duration) ease-in;
 
   // 立即消失（fk-d-tooltip 关闭时无动画）。
   &:not(.in) {
@@ -476,7 +476,7 @@
   z-index: 9999;
   width: ~"min(380px, calc(100vw - 10px))";
   gap: 5px;
-  transition: top 0.2s ease;
+  transition: top var(--lcoy-duration) ease;
 
   @media @phone {
     top: ~"calc(var(--lcoy-header-height, 52px) + 0.33rem + var(--lcoy-toasts-offset, 0px))";
@@ -495,7 +495,7 @@
   background: var(--lcoy-surface);
   box-shadow: var(--lcoy-shadow-dropdown);
   animation: lcoy-toast-opening 0.3s ease-in-out;
-  transition: border-color 0.15s;
+  transition: border-color var(--lcoy-duration) var(--lcoy-ease);
   will-change: transform;
 
   &:hover {
@@ -686,7 +686,7 @@
 .LcoyFeedback--transition {
   .LcoyFeedback-alert,
   .LcoyFeedback-check {
-    transition: opacity 0.25s, color 0.25s;
+    transition: opacity var(--lcoy-duration-slow) var(--lcoy-ease), color var(--lcoy-duration-slow) var(--lcoy-ease);
   }
 }
 
@@ -835,7 +835,7 @@ a.sr-only-focusable-custom {
   &:focus {
     top: 0;
     background: var(--lcoy-link);
-    transition: top 0.15s ease-in;
+    transition: top var(--lcoy-duration) ease-in;
   }
 }
 

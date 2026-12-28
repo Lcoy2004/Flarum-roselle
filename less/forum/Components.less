@@ -120,6 +120,12 @@
     background: ~"color-mix(in srgb, var(--lcoy-danger) 82%, #000)";
     color: #fff;
   }
+
+  // 与主按钮一致的按压态：按下时再暗一档，点击有明确反馈。
+  &:active,
+  &.active {
+    background: ~"color-mix(in srgb, var(--lcoy-danger) 68%, #000)";
+  }
 }
 
 // 无背景：独立图标和链接（帖子控件、关闭弹窗……）。
@@ -324,7 +330,7 @@ textarea.FormControl {
     font-weight: 400;
     line-height: 1.2;
     pointer-events: none;
-    transition: 0.2s;
+    transition: var(--lcoy-duration) var(--lcoy-ease);
   }
 
   > .FormControl:focus + .LcoyFloat-label,
@@ -367,7 +373,7 @@ textarea.FormControl {
   border-radius: 24px;
   background: var(--lcoy-primary-low-mid);
   box-sizing: border-box;
-  transition: background-color 0.25s;
+  transition: background-color var(--lcoy-duration-slow) var(--lcoy-ease);
 
   &::before {
     width: 18px;
@@ -378,7 +384,7 @@ textarea.FormControl {
     background: var(--lcoy-secondary);
     box-shadow: none;
     transform: translateX(0);
-    transition: transform 0.25s;
+    transition: transform var(--lcoy-duration-slow) var(--lcoy-ease);
   }
 
   .on& {
@@ -610,7 +616,7 @@ textarea.FormControl {
 // 背景：60% 黑色，300ms 出现，250ms 消失。
 .Modal-backdrop {
   background: #000;
-  transition: opacity 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  transition: opacity var(--lcoy-duration-slow) cubic-bezier(0.4, 0, 0.2, 1);
 
   &[data-showing] {
     opacity: 0.6;
@@ -678,7 +684,7 @@ textarea.FormControl {
     // `in`/`out` 类并等待过渡结束再继续。
     opacity: 0;
     transform: scale(0.7);
-    transition: transform 250ms cubic-bezier(0.4, 0, 0.2, 1), opacity 250ms cubic-bezier(0.4, 0, 0.2, 1);
+    transition: transform var(--lcoy-duration-slow) cubic-bezier(0.4, 0, 0.2, 1), opacity var(--lcoy-duration-slow) cubic-bezier(0.4, 0, 0.2, 1);
 
     &.in {
       opacity: 1;
@@ -809,7 +815,7 @@ textarea.FormControl {
     max-width: 100%;
     margin: 0;
     transform: translateY(100%) !important;
-    transition: transform 250ms ease;
+    transition: transform var(--lcoy-duration-slow) ease;
 
     &.in {
       top: auto;

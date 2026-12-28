@@ -189,7 +189,7 @@
         border: 1px solid transparent;
         border-radius: var(--lcoy-radius);
         background: none;
-        transition: transform 0.15s;
+        transition: transform var(--lcoy-duration) var(--lcoy-ease);
 
         &:hover,
         &:focus-visible {
@@ -298,13 +298,13 @@
   opacity: 0;
   pointer-events: none;
   transform: translateX(calc(-50% + var(--lcoy-react-shift, 0px)));
-  transition: visibility 0s linear 0.15s, opacity 0.15s;
+  transition: visibility 0s linear var(--lcoy-duration), opacity var(--lcoy-duration) var(--lcoy-ease);
 
   .LcoyReact.is-open > & {
     visibility: visible;
     opacity: 1;
     pointer-events: auto;
-    transition: visibility 0s, opacity 0.15s;
+    transition: visibility 0s, opacity var(--lcoy-duration) var(--lcoy-ease);
   }
 }
 
@@ -337,7 +337,7 @@
   font-size: inherit;
   line-height: 1;
   cursor: pointer;
-  transition: transform 0.15s;
+  transition: transform var(--lcoy-duration) var(--lcoy-ease);
 
   // 卡片字号的 1.2em（18px），与 `.pickable-reaction .emoji` 一致。
   .emoji,

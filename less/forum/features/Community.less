@@ -737,7 +737,7 @@
       margin-right: 5px;
       color: var(--lcoy-primary-high);
       font-size: 0.8706em;
-      transition: color 0.2s;
+      transition: color var(--lcoy-duration) var(--lcoy-ease);
     }
 
     &:hover,
@@ -913,7 +913,7 @@
     font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
-    transition: background-color 0.15s, color 0.15s;
+    transition: background-color var(--lcoy-duration) var(--lcoy-ease), color var(--lcoy-duration) var(--lcoy-ease);
 
     &:hover,
     &:focus-visible {
@@ -961,7 +961,7 @@
     border: 1px solid var(--lcoy-border);
     border-radius: 10px;
     background: var(--lcoy-primary-very-low);
-    transition: border-color 0.18s, transform 0.18s;
+    transition: border-color var(--lcoy-duration) var(--lcoy-ease), transform var(--lcoy-duration) var(--lcoy-ease);
 
     &::before {
       content: attr(data-n);

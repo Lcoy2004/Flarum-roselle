@@ -61,7 +61,7 @@
     box-shadow: var(--lcoy-composer-shadow);
     // 高度本身由核心（jQuery，200ms）做动画。这里不再给 max-width/
     // margin 加过渡：它们会触发布局，打开编辑器时与高度动画叠加会卡。
-    transition: background-color 0.2s;
+    transition: background-color var(--lcoy-duration) var(--lcoy-ease);
 
     // composer 获得焦点时，核心会绘制主色圆环；
     // Discourse 不会。
@@ -146,7 +146,7 @@
       margin: 0 auto;
       border-radius: 3px;
       background-color: var(--lcoy-primary-low-mid);
-      transition: background-color 0.15s ease;
+      transition: background-color var(--lcoy-duration) ease;
     }
 
     &:hover::before {
@@ -1078,7 +1078,7 @@
     background: ~"color-mix(in srgb, var(--lcoy-accent) 15%, var(--lcoy-surface))";
     box-shadow: 0 1px 2px 1px ~"color-mix(in srgb, var(--lcoy-accent) 20%, transparent)";
     transform: translateX(2px);
-    transition: transform 0.15s;
+    transition: transform var(--lcoy-duration) var(--lcoy-ease);
   }
 
   .--rte &::before {
@@ -1238,7 +1238,7 @@
   font-size: 16px;
   font-weight: 400;
   text-decoration: none;
-  transition: color 250ms;
+  transition: color var(--lcoy-duration-slow) var(--lcoy-ease);
 
   &:hover,
   &:focus-visible {
