@@ -16,7 +16,7 @@
 import app from 'flarum/forum/app';
 import type IGambit from 'flarum/common/query/IGambit';
 
-import { allTags, type LcoyTag } from '../../../utils/tags';
+import { allTags, isCategory, type LcoyTag } from '../../../utils/tags';
 
 export type SearchStatus = '' | 'open' | 'closed' | 'sticky';
 
@@ -80,11 +80,6 @@ function findTag(slug: string): LcoyTag | undefined {
   const wanted = slug.toLowerCase();
 
   return allTags().find((tag) => tag.slug().toLowerCase() === wanted);
-}
-
-/** 分类 = 主标签（带位置）或某个主标签的子标签。 */
-export function isCategory(tag: LcoyTag): boolean {
-  return tag.position() !== null || tag.isChild();
 }
 
 export function parseQuery(raw: string): SearchQuery {

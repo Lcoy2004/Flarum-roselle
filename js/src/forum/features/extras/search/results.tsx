@@ -13,8 +13,7 @@ import type User from 'flarum/common/models/User';
 import type Mithril from 'mithril';
 
 import { shortDate } from '../../../utils/dates';
-import { categoryBadge, discussionBadges, labelBadge, type LcoyTag } from '../../../utils/tags';
-import { isCategory } from './query';
+import { categoryBadge, discussionBadges, isCategory, labelBadge, type LcoyTag } from '../../../utils/tags';
 
 /** 摘录长度（字符数）——与 Discourse 的 `blurb` 一致。 */
 const BLURB_LENGTH = 220;

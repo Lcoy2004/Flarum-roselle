@@ -17,12 +17,12 @@ import type User from 'flarum/common/models/User';
 import type Mithril from 'mithril';
 
 import { t } from '../utils/settings';
-import { categoryBadge, currentTag, discussionBadges, tagSymbol, tagUrl, type LcoyTag } from '../utils/tags';
+import { categoryBadge, currentTag, discussionBadges, isCategory, tagSymbol, tagUrl, type LcoyTag } from '../utils/tags';
+import { isPhone } from '../motion/motionUtils';
 import { shortAge } from '../utils/dates';
 import state from './state';
 import { fullSearchUrl, MODIFIER_REGEXP } from './query';
 import { clearRecentSearches, randomTip, recentSearches, suggestionShortcuts, type QuickTip } from './assist';
-import { isCategory } from './engine';
 import type SearchMenu from './SearchMenu';
 
 // 面板导出引擎的 `trigger`：`search/state` 通过按需加载的模块
@@ -43,10 +43,6 @@ interface AssistantItemOpts {
   tag?: LcoyTag;
   user?: User;
   searchAllTopics?: boolean;
-}
-
-function isPhone(): boolean {
-  return app.screen() === 'phone';
 }
 
 function isMac(): boolean {

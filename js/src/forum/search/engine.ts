@@ -9,7 +9,7 @@ import SearchManager from 'flarum/common/SearchManager';
 import type Discussion from 'flarum/common/models/Discussion';
 import type User from 'flarum/common/models/User';
 
-import { allTags, isTagsEnabled, type LcoyTag } from '../utils/tags';
+import { allTags, isCategory, isTagsEnabled, type LcoyTag } from '../utils/tags';
 import { CATEGORY_SLUG_REGEXP, discussionFilter, SUGGESTIONS_REGEXP, USERNAME_REGEXP } from './query';
 import { addRecentSearch } from './assist';
 import type { SearchMenuState, SearchResults } from './state';
@@ -23,11 +23,6 @@ type SuggestionMatch = { type: 'category'; text: string } | { type: 'user'; text
 /** 转小写并去除变音符号："Notícias" 可以匹配 "noticias"。 */
 export function normalize(value: string): string {
   return value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-}
-
-/** 分类 = 主标签或某个主标签的子标签（如同主题的搜索页）。 */
-export function isCategory(tag: LcoyTag): boolean {
-  return tag.position() !== null || tag.isChild();
 }
 
 function matchingTags(text: string, limit: number): { categories: LcoyTag[]; tags: LcoyTag[] } {

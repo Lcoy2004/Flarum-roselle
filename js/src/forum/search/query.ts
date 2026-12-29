@@ -8,6 +8,7 @@ import app from 'flarum/forum/app';
 import { GambitType } from 'flarum/common/query/IGambit';
 
 import { forumBool } from '../utils/settings';
+import { SEARCH_ROUTE } from '../features/extras/search/route';
 
 /** 搜索词末尾的 `#slug`：助手会列出分类和标签。 */
 export const CATEGORY_SLUG_REGEXP = /(#[\p{L}\p{N}\-_:]*)$/u;
@@ -17,8 +18,6 @@ export const USERNAME_REGEXP = /(@[\p{L}\p{N}\-_.]*)$/u;
 export const SUGGESTIONS_REGEXP = /(\S*:)([\p{L}\p{N}\-]*)$/u;
 /** 搜索词已有修饰符：第一行不再重复“在所有主题中”。 */
 export const MODIFIER_REGEXP = /[#@:]/;
-
-const SEARCH_ROUTE = 'lcoy.search';
 
 /** 核心或扩展的 gambit 的翻译键，依据它生成的筛选器。 */
 export function gambitKey(filterKey: string): string | null {

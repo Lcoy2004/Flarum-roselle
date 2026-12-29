@@ -40,6 +40,11 @@ export function allTags(): LcoyTag[] {
   return isTagsEnabled() ? (app.store.all('tags') as unknown as LcoyTag[]) : [];
 }
 
+/** 分类 = 主标签（带位置）或某个主标签的子标签。 */
+export function isCategory(tag: LcoyTag): boolean {
+  return tag.position() !== null || tag.isChild();
+}
+
 /**
  * 与 flarum/tags 相同的顺序：主标签按位置，子标签紧跟在
  * 父标签之后，二级标签按名称。

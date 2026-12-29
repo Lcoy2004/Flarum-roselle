@@ -40,6 +40,18 @@
   .lcoy-stagger-item(@count, @step, (@i + 1));
 }
 
+// 可悬停卡片的通用过渡（边框、阴影、位移）与悬停上浮。
+.lcoy-lift-transition() {
+  transition:
+    border-color var(--lcoy-duration) var(--lcoy-ease),
+    box-shadow var(--lcoy-duration) var(--lcoy-ease),
+    transform var(--lcoy-duration) var(--lcoy-ease);
+}
+.lcoy-lift(@y: -1px) {
+  box-shadow: var(--lcoy-shadow-card);
+  transform: translateY(@y);
+}
+
 :root {
   // 尺寸（meta.discourse.org，1440px，1:1 比例）
   --lcoy-header-height: 52px;

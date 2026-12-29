@@ -17,13 +17,9 @@ import type ItemList from 'flarum/common/utils/ItemList';
 import type Mithril from 'mithril';
 
 import { t } from '../../../utils/settings';
+import { isMinimal } from '../../../list/listItem';
 import { bulkActions } from './actions';
 import { bulkAvailable, loadedDiscussions, selection } from './selection';
-
-/** MinimalDiscussionListItem（弹窗结果）继承自列表项；在那里没有选择功能。 */
-function isMinimal(item: DiscussionListItem): boolean {
-  return String(item.elementAttrs().className || '').includes('MinimalDiscussionListItem');
-}
 
 function toggleButton(): Mithril.Children {
   const label = selection.active ? t('extras.bulk.toggle_off') : t('extras.bulk.toggle_on');

@@ -1085,15 +1085,11 @@
   border-radius: 12px;
   background: ~"color-mix(in srgb, var(--lcoy-surface) 70%, transparent)";
   box-shadow: 0 1px 2px ~"color-mix(in srgb, var(--lcoy-primary) 4%, transparent)";
-  transition:
-    border-color var(--lcoy-duration) var(--lcoy-ease),
-    box-shadow var(--lcoy-duration) var(--lcoy-ease),
-    transform var(--lcoy-duration) var(--lcoy-ease);
+  .lcoy-lift-transition();
 
   &:hover {
     border-color: ~"color-mix(in srgb, var(--lcoy-accent) 35%, var(--lcoy-border))";
-    box-shadow: var(--lcoy-shadow-card);
-    transform: translateY(-1px);
+    .lcoy-lift();
   }
 
   &-value {
@@ -1209,8 +1205,7 @@
     &:hover {
       border-color: ~"color-mix(in srgb, var(--lcoy-accent) 35%, var(--lcoy-border))";
       background: var(--lcoy-hover);
-      box-shadow: var(--lcoy-shadow-card);
-      transform: translateY(-1px);
+      .lcoy-lift();
     }
   }
 

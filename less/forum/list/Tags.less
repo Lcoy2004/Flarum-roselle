@@ -87,10 +87,10 @@
   &:focus-visible {
     border-color: var(--lcoy-accent);
     background: var(--lcoy-hover);
-    box-shadow: var(--lcoy-shadow-card);
     color: var(--lcoy-primary);
     text-decoration: none;
-    transform: translateY(-1px);
+
+    .lcoy-lift();
   }
 }
 
@@ -389,15 +389,11 @@
   border-radius: 12px;
   background: var(--lcoy-surface);
   box-shadow: 0 1px 2px ~"color-mix(in srgb, var(--lcoy-primary) 5%, transparent)";
-  transition:
-    border-color var(--lcoy-duration) var(--lcoy-ease),
-    box-shadow var(--lcoy-duration) var(--lcoy-ease),
-    transform var(--lcoy-duration) var(--lcoy-ease);
+  .lcoy-lift-transition();
 
   &:hover {
     border-color: ~"color-mix(in srgb, var(--tag-color, var(--lcoy-accent)) 40%, var(--lcoy-border))";
-    box-shadow: var(--lcoy-shadow-card);
-    transform: translateY(-2px);
+    .lcoy-lift(-2px);
   }
 }
 
@@ -617,10 +613,7 @@
   border: 1px solid var(--lcoy-border);
   border-radius: 14px;
   background: var(--lcoy-surface);
-  transition:
-    border-color var(--lcoy-duration) var(--lcoy-ease),
-    box-shadow var(--lcoy-duration) var(--lcoy-ease),
-    transform var(--lcoy-duration) var(--lcoy-ease);
+  .lcoy-lift-transition();
 
   // 左侧色标：版块色自上而下渐隐。
   &::before {
@@ -638,8 +631,7 @@
 
   &:hover {
     border-color: ~"color-mix(in srgb, var(--tag-color, var(--lcoy-accent)) 40%, var(--lcoy-border))";
-    box-shadow: var(--lcoy-shadow-card);
-    transform: translateY(-1px);
+    .lcoy-lift();
   }
 }
 

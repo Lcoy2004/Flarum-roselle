@@ -23,7 +23,18 @@ import ItemList from 'flarum/common/utils/ItemList';
 import type Mithril from 'mithril';
 
 import { forumBool, t } from '../utils/settings';
-import { categorySymbol, childrenOf, currentTag, isTagsEnabled, primaryTags, secondaryTags, tagsUrl, tagSymbol, type LcoyTag } from '../utils/tags';
+import {
+  categorySymbol,
+  childrenOf,
+  currentTag,
+  isCategory,
+  isTagsEnabled,
+  primaryTags,
+  secondaryTags,
+  tagsUrl,
+  tagSymbol,
+  type LcoyTag,
+} from '../utils/tags';
 import { CORE_SORTS, activeSort, sortLabel } from './sorts';
 import SelectKit from '../composer/SelectKit';
 import { currentSortRoute, routeForSort } from './routes';
@@ -336,11 +347,11 @@ export default class ListNavigation extends Component<ListNavigationAttrs> {
 
     // 在子分类页面上，第一个下拉菜单显示父分类，第二个
     // 显示子分类 —— 与 Discourse 中的 "支持 › 安装" 相同。
-    const isCategory = !!tag && (tag.position() !== null || tag.isChild());
+    const categoryTag = !!tag && isCategory(tag);
     const parent = tag && tag.isChild() ? (tag.parent() as LcoyTag | null) || null : null;
-    const category = isCategory ? parent || tag : null;
-    const subcategory = isCategory && parent ? tag : null;
-    const label = tag && !isCategory ? tag : null;
+    const category = categoryTag ? parent || tag : null;
+    const subcategory = categoryTag && parent ? tag : null;
+    const label = tag && !categoryTag ? tag : null;
     const negated = negatedSlugs();
 
     const categories = primaryTags();

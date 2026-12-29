@@ -30,25 +30,7 @@ import { discussionBadges } from '../utils/tags';
 import { activityCold, discussionViews, repliesHeat } from './metrics';
 import { viewsHeat, viewsNumber } from '../utils/views';
 import { attachSwipe } from './swipe';
-
-const PHONE_QUERY = '(max-width: 767.98px)';
-
-/**
- * 手机断点的缓存：列表每一行在每次重绘时都会问一次，
- * 长列表里就是几十次 matchMedia；缓存后只在断点真正变化时更新。
- */
-let phoneMatches: boolean | null = null;
-
-function isPhone(): boolean {
-  if (phoneMatches === null) {
-    const query = window.matchMedia(PHONE_QUERY);
-
-    phoneMatches = query.matches;
-    query.addEventListener?.('change', (event) => (phoneMatches = event.matches));
-  }
-
-  return phoneMatches;
-}
+import { isPhone } from '../motion/motionUtils';
 
 /**
  * `lcoyParticipants` 属性（extend/topic.php）：只包含该行头像所需的
@@ -98,7 +80,7 @@ const MOVED_INFO = ['tags', 'terminalPost', 'excerpt', 'excerptM', 'discussion-v
  * 主题不扩展 elementAttrs：该检查会调用 elementAttrs 并陷入
  * 循环；行的 CSS 针对 `.LcoyList .DiscussionListItem`。）
  */
-function isMinimal(item: DiscussionListItem): boolean {
+export function isMinimal(item: DiscussionListItem): boolean {
   return String(item.elementAttrs().className || '').includes('MinimalDiscussionListItem');
 }
 
