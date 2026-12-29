@@ -697,7 +697,22 @@
 @media @tablet-up {
   .SearchModal.Modal {
     max-width: 600px;
-    margin-top: 72px;
+    // 矮视口下压缩上边距，弹窗底边不会被裁出屏幕。
+    margin-top: clamp(16px, 7vh, 72px);
+  }
+
+  // 结果较多时只让主体滚动，弹窗整体始终留在视口内。
+  .SearchModal .Modal-content {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 96px);
+  }
+
+  .SearchModal .Modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 }
 

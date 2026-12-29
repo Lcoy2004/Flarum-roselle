@@ -168,6 +168,11 @@
   font-size: inherit;
   color: inherit;
 }
+// 活动列的日期右对齐，表头也要右对齐才能与日期右缘重合。
+.LcoyListHeader .LcoyCell--activity {
+  text-align: right;
+  justify-content: flex-end;
+}
 
 // ---------------------------------------------------------------------
 // 行（`.topic-list-item`）
@@ -176,6 +181,14 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+// 置顶行核心会加 3px 左边框，导致标题相对表头与其他行右移 3px；
+// 置顶状态已由标题前的星标表示，这里去掉边框保持列对齐。
+.LcoyList .DiscussionListItem.Stickiest-sticky,
+.LcoyList .DiscussionListItem.Stickiest-superSticky,
+.LcoyList .DiscussionListItem.Stickiest-tagSticky {
+  border-inline-start: 0;
 }
 
 // 双倍特异性以胜过核心的 .DiscussionListItem，它在
@@ -623,9 +636,11 @@
 }
 // 同时也是最后发帖者的作者会获得 Discourse 的光环
 // （`.posters a:first-child .avatar.latest:not(.single)`）。
+// 用阴影画光环而不是 1px 边框：边框会把头像撑大 2px，与其余头像不齐。
 .LcoyPosters-avatar--glow .Avatar {
-  border: 1px solid ~"oklch(from var(--lcoy-accent) l c h / 0.55)";
-  box-shadow: 0 0 3px 1px ~"oklch(from var(--lcoy-accent) l c h / 0.35)";
+  box-shadow:
+    0 0 0 1px ~"oklch(from var(--lcoy-accent) l c h / 0.55)",
+    0 0 4px 1px ~"oklch(from var(--lcoy-accent) l c h / 0.35)";
 }
 // "还有更多人"的"+"：与头像同高，位于堆栈末端。
 .LcoyPosters-more {
@@ -652,7 +667,8 @@
 // `td.activity a { padding: 15px 5px }`：文字在边框前 5px 结束。
 .LcoyCell--activity .LcoyActivity {
   display: inline-block;
-  padding: 15px 5px;
+  // 右侧不再留 5px：日期文字右缘与表头右缘对齐。
+  padding: 15px 0 15px 5px;
 }
 .LcoyActivity {
   color: inherit;

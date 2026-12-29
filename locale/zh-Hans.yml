@@ -1466,3 +1466,9 @@ flarum-deck:
       scroll_left_label: 向左滚动
       scroll_right_label: 向右滚动
       title: 看板
+
+# flarum/messages 没有自带中文翻译：补上搜索弹窗中的范围标签。
+flarum-messages:
+  forum:
+    search_source:
+      heading: 私信

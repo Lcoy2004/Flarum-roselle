@@ -142,6 +142,8 @@
 .LcoyUserMenu-tabs {
   display: flex;
   flex-direction: column;
+  // 标签列比面板短时垂直居中，避免下方留下大片空白。
+  justify-content: center;
   flex: 0 0 auto;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -451,10 +453,11 @@
   align-items: center;
   justify-content: center;
   gap: 0.45em;
-  height: auto;
+  // 与面板内其余操作按钮同高（38px）。
+  height: 38px;
   min-height: 0;
   margin: 0;
-  padding: 0.5em 0.65em;
+  padding: 0 0.75em;
   border: 1px solid var(--lcoy-primary-300);
   border-radius: var(--lcoy-radius-pill);
   background: var(--lcoy-surface);
@@ -462,7 +465,7 @@
   color: var(--lcoy-primary);
   font-size: 1rem;
   font-weight: normal;
-  line-height: 1.4;
+  line-height: 1;
   text-decoration: none;
   transition: none;
 

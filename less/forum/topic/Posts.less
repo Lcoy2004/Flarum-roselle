@@ -825,11 +825,25 @@
 // ---------------------------------------------------------------------
 // 帖子页头：名称行内的元素垂直居中，长名称可收缩省略。
 // ---------------------------------------------------------------------
+// fof/badges 的主徽章是 .PostUser 中紧随名称的兄弟元素：让容器本身
+// 横向排列并居中，徽章与用户名基线不再上下错开。
+.LcoyTopic .Post-header .PostUser {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
 .LcoyTopic .Post-header .PostUser-name {
   display: inline-flex;
   align-items: center;
   gap: 0.25em;
   min-width: 0;
+}
+
+.LcoyTopic .Post-header .PrimaryBadge {
+  flex: none;
+  margin-left: 0.45em;
+  line-height: 1;
 }
 
 // ---------------------------------------------------------------------

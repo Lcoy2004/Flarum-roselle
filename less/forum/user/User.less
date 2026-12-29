@@ -447,6 +447,17 @@
   }
 }
 
+// 核心的 .UserBio 用 -10px 负外边距让文字与外侧对齐，可编辑状态的
+// 虚线框因此比内容列宽出 20px；改为对齐列宽，文本内边距同步归零。
+.LcoyProfileInfo .UserBio {
+  margin: 0 0 10px;
+  padding: 0;
+}
+
+.LcoyProfileInfo .UserBio textarea {
+  padding: 10px 0;
+}
+
 // 简介：独占一行，上方细线把它和数字分开，段落之间留半行。
 .LcoyProfileInfo-bio {
   width: 100%;
@@ -557,17 +568,18 @@
 
   .LcoyUserHero .UserCard-profile > .Button--follow-profile {
     grid-area: follow;
-    align-self: start;
-    margin: 4px 0 0 0.5em;
+    // 与用户名行垂直居中，不再因顶部 4px 偏移而显得偏低。
+    align-self: center;
+    margin: 0 0 0 0.5em;
   }
 
   .LcoyUserHero .UserCard-controls {
     grid-area: controls;
     flex: none;
     flex-wrap: nowrap;
-    align-self: start;
+    align-self: center;
     max-width: none;
-    margin: 4px 0 0 0.5em;
+    margin: 0 0 0 0.5em;
   }
 }
 

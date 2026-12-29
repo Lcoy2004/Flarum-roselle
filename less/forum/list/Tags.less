@@ -222,6 +222,8 @@
   justify-content: center;
   gap: 2px;
   min-width: 76px;
+  // 计入内边距后三等分列宽一致，分隔线才会等距。
+  box-sizing: border-box;
   padding: 0 18px;
 
   &:first-child {
@@ -269,12 +271,14 @@
   }
 
   .LcoyTagsHero-stats {
+    // 三等分网格：每列盒子等宽，分隔线才会落在等距位置。
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     padding-top: 14px;
     border-top: 1px solid var(--lcoy-border);
   }
 
   .LcoyTagsHero-stat {
-    flex: 1 1 0;
     min-width: 0;
     padding: 0 14px;
   }
