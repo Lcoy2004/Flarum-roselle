@@ -547,11 +547,6 @@
       display: none;
     }
   }
-
-  .LcoyNow-item:hover,
-  .LcoyBoardRow:hover {
-    transform: none;
-  }
 }
 
 // ---------------------------------------------------------------------
@@ -1019,4 +1014,13 @@
 .LcoyTagsPage-empty {
   margin: 32px 0;
   color: var(--lcoy-primary-medium);
+}
+
+// 减少动效：卡片与版块行的悬停上浮也一并取消（放在文件末尾，
+// 才能覆盖前面同优先级的 :hover 规则）。
+@media (prefers-reduced-motion: reduce) {
+  .LcoyNow-item:hover,
+  .LcoyBoardRow:hover {
+    transform: none;
+  }
 }
