@@ -22,6 +22,7 @@ import type Mithril from 'mithril';
 
 import UserSummaryPage from './UserSummaryPage';
 import { forumBool, t } from '../utils/settings';
+import { userRoute } from '../utils/userRoute';
 
 export default function installSummary() {
   app.routes['user.summary'] = {
@@ -31,10 +32,7 @@ export default function installSummary() {
   } as any;
 
   // 配置在构建链接时读取：在 initializer 中 `app.forum` 还不存在。
-  app.route.user = (user: User) =>
-    app.forum && forumBool('lcoyUserSummary', true) && app.forum.attribute('lcoyUserDefaultTab') === 'summary'
-      ? app.route('user.summary', { username: user.slug() })
-      : app.route('user.discussions', { username: user.slug() });
+  app.route.user = (user: User) => userRoute(user.slug());
 
   // 帖子（回复）获得 Discourse 专属地址（`/u/:username/activity`）：
   // 核心的 `/u/:username` 变成入口，打开默认标签页。
@@ -55,9 +53,7 @@ export default function installSummary() {
 
     // 入口落在管理员选择的标签页。“摘要”是默认：点开头像
     // 就能看到对方的数字、热门讨论与回复。
-    const summary = forumBool('lcoyUserSummary', true) && app.forum.attribute('lcoyUserDefaultTab') === 'summary';
-
-    m.route.set(app.route(summary ? 'user.summary' : 'user.discussions', { username }), undefined, { replace: true });
+    m.route.set(userRoute(username), undefined, { replace: true });
   });
 
   extend(UserPage.prototype, 'navItems', function (this: UserPage, items: ItemList<Mithril.Children>) {

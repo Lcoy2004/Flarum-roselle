@@ -163,7 +163,7 @@ export default class LcoySidebar extends IndexSidebar {
     if (user) {
       items.add(
         'myPosts',
-        <LinkButton href={app.route('user.posts', { username: user.slug() })} icon="far fa-user">
+        <LinkButton href={app.route('user.activity', { username: user.slug() })} icon="far fa-user">
           {t('sidebar.my_posts')}
         </LinkButton>,
         60

@@ -31,6 +31,7 @@ import { activityCold, discussionViews, repliesHeat } from './metrics';
 import { viewsHeat, viewsNumber } from '../utils/views';
 import { attachSwipe } from './swipe';
 import { isPhone } from '../motion/motionUtils';
+import { userRoute } from '../utils/userRoute';
 
 /**
  * `lcoyParticipants` 属性（extend/topic.php）：只包含该行头像所需的
@@ -98,7 +99,7 @@ function posterAvatar(poster: Participant, role: string, className = ''): Mithri
 
   return (
     <Tooltip text={label}>
-      <Link href={app.route('user', { username: poster.slug })} className={classList('LcoyPosters-avatar', className)} aria-label={label}>
+      <Link href={userRoute(poster.slug)} className={classList('LcoyPosters-avatar', className)} aria-label={label}>
         {poster.avatarUrl ? (
           <img className="Avatar" src={poster.avatarUrl} srcSet={poster.avatarSrcset || undefined} alt="" loading="lazy" decoding="async" />
         ) : (

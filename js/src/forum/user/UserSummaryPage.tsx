@@ -25,6 +25,7 @@ import type Mithril from 'mithril';
 
 import { fullDate, shortDate } from '../utils/dates';
 import { isExtensionEnabled, t } from '../utils/settings';
+import { userRoute } from '../utils/userRoute';
 import { formatReadTime, userActivity } from '../features/stats/activity';
 
 /** 每栏显示多少项，与 Discourse 一致。 */
@@ -266,7 +267,7 @@ export default class UserSummaryPage<Attrs extends IUserPageAttrs = IUserPageAtt
         <ul className="LcoySummaryUsers">
           {users.map((user) => (
             <li className="LcoySummaryUsers-item" key={user.id}>
-              <Link className="LcoySummaryUsers-avatar" href={app.route('user', { username: user.username })} tabindex="-1" aria-hidden="true">
+              <Link className="LcoySummaryUsers-avatar" href={userRoute(user.username)} tabindex="-1" aria-hidden="true">
                 {user.avatarUrl ? (
                   <img className="Avatar" src={user.avatarUrl} alt="" loading="lazy" decoding="async" />
                 ) : (
@@ -277,7 +278,7 @@ export default class UserSummaryPage<Attrs extends IUserPageAttrs = IUserPageAtt
               </Link>
               <div className="LcoySummaryUsers-details">
                 <div className="LcoySummaryUsers-names">
-                  <Link className="LcoySummaryUsers-username" href={app.route('user', { username: user.username })}>
+                  <Link className="LcoySummaryUsers-username" href={userRoute(user.username)}>
                     {user.username}
                   </Link>
                   {user.displayName && user.displayName !== user.username ? <span className="LcoySummaryUsers-name">{user.displayName}</span> : null}

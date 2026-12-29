@@ -1,6 +1,7 @@
 /*
- * 点击作者头像和名字会打开用户卡片，与 Discourse 一致，
- * 取代核心中鼠标悬停时出现的卡片。
+ * 点击作者名字会打开用户卡片，与 Discourse 一致，
+ * 取代核心中鼠标悬停时出现的卡片；点击头像则直接进入
+ * 对方的个人资料（默认落在摘要页）。
  *
  * 鼠标移入或键盘聚焦时就开始预取资料：点击时卡片通常已经
  * 拿到全部数据，一次显示完整。
@@ -12,6 +13,8 @@ import { openUserCard, prefetchUserCard } from './components/UserCardPopover';
 import { topicSettings } from './ui';
 
 const TRIGGERS = '.Post-side .Post-avatar, .PostUser-name a';
+/** 头像本身不拦截：点击直接进入个人资料（默认是摘要页）。 */
+const AVATAR = '.Avatar, .Post-avatar';
 
 export default function installUserCard(): void {
   override(CommentPost.prototype, 'listenForCard', function (this: any, original: () => void) {
@@ -30,7 +33,12 @@ export default function installUserCard(): void {
     this.element.addEventListener(
       'click',
       (event: MouseEvent) => {
-        const trigger = (event.target as HTMLElement).closest<HTMLElement>(TRIGGERS);
+        const target = event.target as HTMLElement;
+
+        // 头像链接直接导航到 `/u/:username/summary`；卡片只由名字触发。
+        if (target.closest?.(AVATAR)) return;
+
+        const trigger = target.closest<HTMLElement>(TRIGGERS);
 
         if (!trigger || !this.element.contains(trigger)) return;
 

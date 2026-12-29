@@ -72,7 +72,7 @@ export default class MobileNav extends Component {
         key: 'user',
         icon: 'fas fa-user',
         label: user ? t('mobile_nav.profile') : t('mobile_nav.login'),
-        href: user ? app.route('user', { username: user.slug() }) : login,
+        href: user ? app.route.user(user) : login,
         active: path.startsWith('/u/') || path.startsWith('/settings'),
       },
     ];
