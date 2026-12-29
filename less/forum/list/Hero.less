@@ -35,12 +35,37 @@
 // 欢迎横幅
 // ---------------------------------------------------------------------
 .LcoyWelcome.Hero {
+  position: relative;
+  isolation: isolate;
+  // 柔光只在横幅范围内可见，不会在窄屏上撑出横向滚动条。
+  overflow: hidden;
   padding: ~"calc(var(--lcoy-space-8) + var(--lcoy-space-2))" var(--lcoy-space-4);
+
+  // 标题背后的一团主题色柔光，与标签页横幅的装饰呼应。
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: -140px;
+    left: -80px;
+    width: 380px;
+    height: 380px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--lcoy-blob-2), transparent 68%);
+    opacity: 0.55;
+    pointer-events: none;
+  }
 
   .container {
     display: flex;
     align-items: center;
     gap: var(--lcoy-space-8);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &::before {
+      animation: lcoy-hero-drift 22s ease-in-out infinite alternate;
+    }
   }
 }
 .LcoyWelcome-text {

@@ -249,7 +249,9 @@ html.Lcoy--overlayLock body {
       font-size: 16px;
       text-align: center;
       color: var(--lcoy-primary-high);
-      transition: color var(--lcoy-duration) var(--lcoy-ease);
+      transition:
+        color var(--lcoy-duration) var(--lcoy-ease),
+        transform var(--lcoy-duration) var(--lcoy-ease);
     }
 
     .Button-label {
@@ -282,6 +284,7 @@ html.Lcoy--overlayLock body {
       > .Button-icon,
       > .icon:not(.LcoyCategorySymbol) {
         color: var(--lcoy-hover-accent-text);
+        transform: translateX(2px);
       }
     }
 

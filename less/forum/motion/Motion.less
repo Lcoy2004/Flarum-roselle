@@ -119,6 +119,16 @@
   }
 }
 
+// 首页横幅与欢迎区的装饰光斑缓慢漂移。
+@keyframes lcoy-hero-drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-48px, 26px, 0) scale(1.15);
+  }
+}
+
 @keyframes lcoy-dissolve-up {
   0% {
     opacity: 1;

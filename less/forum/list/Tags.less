@@ -48,6 +48,13 @@
 .LcoyTagCloud-item {
   min-width: 0;
   list-style: none;
+
+  // 标签卡片依次淡入，最多延迟到第八项。
+  @media (prefers-reduced-motion: no-preference) {
+    animation: lcoy-rise 280ms var(--lcoy-ease) both;
+
+    .lcoy-stagger(8, 24ms);
+  }
 }
 
 // 整块都是一个链接：命中区域更大，右侧的计数也属于同一张卡片。
@@ -1059,12 +1066,13 @@
   }
 }
 
-@keyframes lcoy-hero-drift {
-  from {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  to {
-    transform: translate3d(-48px, 26px, 0) scale(1.15);
+// 版块行依次淡入：数据异步到达，逐行出现比整列突然弹出更自然。
+// 只做前八行，滚动到更下方时不再有延迟。
+@media (prefers-reduced-motion: no-preference) {
+  .LcoyBoardList > .LcoyBoardRow {
+    animation: lcoy-rise 320ms var(--lcoy-ease) both;
+
+    .lcoy-stagger(8, 36ms);
   }
 }
 

@@ -22,6 +22,7 @@ import HeaderToggle from '../components/HeaderToggle';
 import HeaderCenter, { watchHeaderTopic } from './HeaderCenter';
 import MobileNav from './MobileNav';
 import installReadingFocus from './readingFocus';
+import installReadingProgress from './readingProgress';
 import { watchColoredAccents } from './coloredAccents';
 import installShortcuts from './shortcuts';
 import extendHeader from './extendHeader';
@@ -38,6 +39,7 @@ const INLINE_HERO_PAGES = /\b(DiscussionPage|UserPage)\b/;
 export default function installShell() {
   installMobileViewport();
   installReadingFocus();
+  installReadingProgress();
 
   // 所有页面进入时轻微上移淡入（lcoy-rise，见 ReadingFocus.less）：
   // 列表、话题、个人资料之间切换都有短暂的衔接，而不是瞬间替换。

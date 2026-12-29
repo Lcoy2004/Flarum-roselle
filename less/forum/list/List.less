@@ -274,11 +274,43 @@
 
 // td：内边距 20px 4px；第一列从 12px 开始，最后一列在 12px 结束。
 .LcoyList .DiscussionListItem-content {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0;
   padding: 0 @lcoy-row-x;
   color: var(--lcoy-primary-very-high);
+
+  // 行首的强调色细条：未读行（核心把 `.unread` 放在内容层）
+  // 常驻半透明，悬停或聚焦时滑入并变为实色，视线更容易停在这一行。
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    top: 8px;
+    bottom: 8px;
+    left: 0;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--lcoy-accent);
+    opacity: 0;
+    transform: scaleY(0.4);
+    pointer-events: none;
+    transition:
+      opacity var(--lcoy-duration) var(--lcoy-ease),
+      transform var(--lcoy-duration) var(--lcoy-ease);
+  }
+
+  &.unread::before {
+    opacity: 0.45;
+    transform: none;
+  }
+}
+
+.LcoyList .DiscussionListItem:hover .DiscussionListItem-content::before,
+.LcoyList .DiscussionListItem:focus-within .DiscussionListItem-content::before {
+  opacity: 1;
+  transform: none;
 }
 
 .LcoyTopic.DiscussionListItem-main {
@@ -375,6 +407,8 @@
     height: 8px;
     border-radius: 50%;
     background: ~"oklch(from var(--lcoy-accent) calc(l + (1 - l) * 0.35) calc(c * 0.7) h)";
+    // 一圈很淡的同色光晕，未读点在浅色卡片上更醒目。
+    box-shadow: 0 0 0 3px ~"color-mix(in srgb, var(--lcoy-accent) 18%, transparent)";
   }
 
   &--count {

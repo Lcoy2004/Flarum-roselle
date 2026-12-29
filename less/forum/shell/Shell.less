@@ -72,9 +72,12 @@
     background: var(--lcoy-surface-glass);
     border-radius: var(--lcoy-card-radius);
     // 一圈极淡的描边：背景图从卡片下经过时，玻璃边缘仍有一道
-    // 清晰的轮廓，不会融进图片里。
+    // 清晰的轮廓，不会融进图片里。顶边再加一道内高光，
+    // 让玻璃卡片有一点厚度。
     border: 1px solid ~"color-mix(in srgb, var(--lcoy-primary) 7%, transparent)";
-    box-shadow: var(--lcoy-card-shadow);
+    box-shadow:
+      var(--lcoy-card-shadow),
+      inset 0 1px 0 ~"color-mix(in srgb, var(--lcoy-primary) 6%, transparent)";
   }
 
   // 没有着色背景时，卡片需要边框才能成立。

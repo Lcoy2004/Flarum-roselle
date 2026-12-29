@@ -47,3 +47,32 @@
     animation: lcoy-rise var(--lcoy-duration-slow) var(--lcoy-ease);
   }
 }
+
+// ---------------------------------------------------------------------
+// 话题页阅读进度条（由 js/src/forum/shell/readingProgress.ts 更新
+// transform）：贴在页头下方的一条 2px 细线，颜色从主题色过渡到
+// 点赞色，滚到帖子底部时铺满。
+// ---------------------------------------------------------------------
+.LcoyReadingProgress {
+  position: fixed;
+  z-index: calc(var(--zindex-header) + 1);
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--lcoy-accent), var(--lcoy-love));
+  box-shadow: 0 0 6px ~"color-mix(in srgb, var(--lcoy-accent) 45%, transparent)";
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  pointer-events: none;
+  transition: opacity var(--lcoy-duration) var(--lcoy-ease);
+
+  &.is-visible {
+    opacity: 1;
+  }
+
+  @media @tablet-up {
+    top: var(--lcoy-header-height);
+  }
+}

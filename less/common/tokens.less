@@ -28,6 +28,18 @@
 .lcoy-font(inherit) {
 }
 
+// 子项依次入场：只对前 @count 项设置递增的 animation-delay，
+// 步长为 @step。调用方负责在 prefers-reduced-motion 下包裹动画。
+.lcoy-stagger(@count, @step) {
+  .lcoy-stagger-item(@count, @step, 1);
+}
+.lcoy-stagger-item(@count, @step, @i) when (@i <= @count) {
+  &:nth-child(@{i}) {
+    animation-delay: (@i - 1) * @step;
+  }
+  .lcoy-stagger-item(@count, @step, (@i + 1));
+}
+
 :root {
   // 尺寸（meta.discourse.org，1440px，1:1 比例）
   --lcoy-header-height: 52px;
