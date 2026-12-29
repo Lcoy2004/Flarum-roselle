@@ -89,11 +89,11 @@ export function activityTabOn(tab: Tab, user: User): boolean {
   }
 }
 
-/** 手动输入但无权查看的标签页会退回资料默认页（讨论）。 */
+/** 手动输入但无权查看的标签页会退回资料默认页（摘要或讨论）。 */
 export function leaveIfHidden(tab: Tab, user: User): boolean {
   if (activityTabOn(tab, user)) return false;
 
-  m.route.set(app.route('user.discussions', { username: user.slug() }), undefined, { replace: true });
+  m.route.set(app.route.user(user), undefined, { replace: true });
 
   return true;
 }

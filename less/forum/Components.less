@@ -51,7 +51,8 @@
     background-color var(--lcoy-duration) var(--lcoy-ease),
     color var(--lcoy-duration) var(--lcoy-ease),
     border-color var(--lcoy-duration) var(--lcoy-ease),
-    box-shadow var(--lcoy-duration) var(--lcoy-ease);
+    box-shadow var(--lcoy-duration) var(--lcoy-ease),
+    transform var(--lcoy-duration) var(--lcoy-ease);
 
   // 核心用内阴影压暗按钮；Horizon 只切换背景。
   &:active,
@@ -125,6 +126,37 @@
   &:active,
   &.active {
     background: ~"color-mix(in srgb, var(--lcoy-danger) 68%, #000)";
+  }
+}
+
+// 主按钮与危险按钮的微交互：悬停轻轻抬起并带同色投影，按下回到
+// 原位并收起投影——点击有明确触感。减少动效时只保留颜色变化。
+@media (prefers-reduced-motion: no-preference) {
+  .Button--primary:not(.disabled):not([disabled]),
+  .Button--danger:not(.disabled):not([disabled]) {
+    &:hover,
+    &:focus-visible {
+      transform: translateY(-1px);
+    }
+  }
+
+  .Button--primary:not(.disabled):not([disabled]):hover,
+  .Button--primary:not(.disabled):not([disabled]):focus-visible {
+    box-shadow: 0 6px 16px -8px ~"color-mix(in srgb, var(--lcoy-accent) 70%, transparent)";
+  }
+
+  .Button--danger:not(.disabled):not([disabled]):hover,
+  .Button--danger:not(.disabled):not([disabled]):focus-visible {
+    box-shadow: 0 6px 16px -8px ~"color-mix(in srgb, var(--lcoy-danger) 70%, transparent)";
+  }
+
+  // 按下时回到原位并收起投影（写在悬停规则之后才能覆盖）。
+  .Button--primary:not(.disabled):not([disabled]):active,
+  .Button--primary:not(.disabled):not([disabled]).active,
+  .Button--danger:not(.disabled):not([disabled]):active,
+  .Button--danger:not(.disabled):not([disabled]).active {
+    transform: translateY(0);
+    box-shadow: none;
   }
 }
 

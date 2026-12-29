@@ -143,14 +143,14 @@ final class PreloadContent
         $comments = (int) ($user->attributes->commentCount ?? 0);
 
         $summaryOn = (bool) $this->settings->get('lcoy.user_summary', true);
-        $summaryDefault = $summaryOn && $this->settings->get('lcoy.user_default_tab', 'activity') === 'summary';
+        $summaryDefault = $summaryOn && $this->settings->get('lcoy.user_default_tab', 'summary') === 'summary';
 
-        // 当摘要为默认选项卡时，`/u/:username` 会打开摘要（JS 会替换地址）。
+        // 默认入口是摘要：`/u/:username` 会打开摘要（JS 会替换地址）。
         if ($filter === 'summary' || ($filter === '' && $summaryDefault)) {
             return $summaryOn && $slug !== '' ? $this->summaryPlan($id, $slug, $username, $comments) : [];
         }
 
-        // 资料的入口默认落在“讨论”：首屏就是此人发起的主题列表。
+        // 摘要关闭或管理员选择“讨论”时，入口落在讨论列表。
         if ($filter === '') {
             return [['/discussions', [
                 'include' => 'user,lastPostedUser',

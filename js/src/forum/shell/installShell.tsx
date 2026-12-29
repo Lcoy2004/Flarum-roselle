@@ -9,6 +9,7 @@
  */
 import app from 'flarum/forum/app';
 import { extend, override } from 'flarum/common/extend';
+import Page from 'flarum/common/components/Page';
 import PageStructure from 'flarum/forum/components/PageStructure';
 import DiscussionPage from 'flarum/forum/components/DiscussionPage';
 import Icon from 'flarum/common/components/Icon';
@@ -37,6 +38,21 @@ const INLINE_HERO_PAGES = /\b(DiscussionPage|UserPage)\b/;
 export default function installShell() {
   installMobileViewport();
   installReadingFocus();
+
+  // 所有页面进入时轻微上移淡入（ReadingFocus.less 的 lcoy-page-enter）：
+  // 列表、话题、个人资料之间切换都有短暂的衔接，而不是瞬间替换。
+  // 关闭系统动画时不添加类（CSS 里同样有 prefers-reduced-motion 兜底）。
+  extend(Page.prototype, 'oncreate', function () {
+    const root = document.getElementById('app');
+
+    if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    root.classList.remove('Lcoy--entering');
+    // 强制回流，确保同一 DOM 节点上的动画可以重新播放（个人资料的标签页切换）。
+    void root.offsetWidth;
+    root.classList.add('Lcoy--entering');
+    window.setTimeout(() => root.classList.remove('Lcoy--entering'), 280);
+  });
 
   // 扩展实例，而不是原型：核心 2.0 不会在模块注册表中
   // 导出 ForumApplication 类。initializer 在 mount 之前运行。

@@ -6,8 +6,8 @@
  * 响应 `/u/{username}[/{filter}]`，因此 URL 可直接打开，无需在 PHP 中新增路由。
  *
  * 资料链接（`app.route.user`：头像、帖子中的名字、会话菜单）
- * 会在管理后台选定的标签页打开（`lcoy.user_default_tab`）：默认是“讨论”，
- * 进入个人主页即可看到对方发起的主题；也可以改为“摘要”。
+ * 会在管理后台选定的标签页打开（`lcoy.user_default_tab`）：默认是“摘要”，
+ * 与 Discourse 一致；也可以改为“讨论”，直接列出对方发起的主题。
  * 讨论与回复分成两个标签页，回复流只列回复（`lcoyReplies`）。
  */
 import app from 'flarum/forum/app';
@@ -53,8 +53,8 @@ export default function installSummary() {
     // 同一路径，因此路由名不足以区分。
     if (m.route.get().split('?')[0] !== app.route('user', { username })) return;
 
-    // 入口落在管理员选择的标签页。“讨论”是默认：点开个人主页
-    // 就能看到对方发起的主题，而不是在回帖流里翻找。
+    // 入口落在管理员选择的标签页。“摘要”是默认：点开头像
+    // 就能看到对方的数字、热门讨论与回复。
     const summary = forumBool('lcoyUserSummary', true) && app.forum.attribute('lcoyUserDefaultTab') === 'summary';
 
     m.route.set(app.route(summary ? 'user.summary' : 'user.discussions', { username }), undefined, { replace: true });

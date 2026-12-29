@@ -1051,26 +1051,48 @@
   margin-bottom: 20px;
 }
 
-// 数字排成一行：大号加粗数值，灰色标签。
+// 数字排成一组小卡片：大号加粗数值配灰色标签。浅色底、圆角与
+// 细描边让统计区从玻璃卡片上浮出来，悬停时轻轻抬起。
 .LcoyUserSummary-statList {
-  margin: 10px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0;
   padding: 0;
   list-style: none;
 }
 
 .LcoyUserSummary-stat {
-  display: inline-block;
-  margin: 0 10px 10px 0;
-  padding: 10px 14px 10px 0;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+  padding: 9px 14px;
+  border: 1px solid var(--lcoy-border);
+  border-radius: 12px;
+  background: ~"color-mix(in srgb, var(--lcoy-surface) 70%, transparent)";
+  box-shadow: 0 1px 2px ~"color-mix(in srgb, var(--lcoy-primary) 4%, transparent)";
+  transition:
+    border-color var(--lcoy-duration) var(--lcoy-ease),
+    box-shadow var(--lcoy-duration) var(--lcoy-ease),
+    transform var(--lcoy-duration) var(--lcoy-ease);
+
+  &:hover {
+    border-color: ~"color-mix(in srgb, var(--lcoy-accent) 35%, var(--lcoy-border))";
+    box-shadow: var(--lcoy-shadow-card);
+    transform: translateY(-1px);
+  }
 
   &-value {
-    font-size: 1.3195em;
+    font-size: 1.15em;
     font-weight: 700;
+    font-variant-numeric: tabular-nums;
     color: var(--lcoy-primary);
   }
 
   &-label {
-    color: var(--lcoy-primary-medium);
+    color: var(--lcoy-primary-high);
+    font-size: var(--lcoy-font-down-1);
   }
 
   &-icon {
@@ -1097,10 +1119,22 @@
   list-style: none;
 
   &-item {
-    margin: 10px 0;
-    padding: 5px 8px;
+    margin: 8px 0;
+    padding: 7px 10px;
     border-left: 2px solid var(--lcoy-primary-low);
+    border-radius: 0 8px 8px 0;
     overflow-wrap: break-word;
+    transition:
+      background-color var(--lcoy-duration) var(--lcoy-ease),
+      border-color var(--lcoy-duration) var(--lcoy-ease),
+      transform var(--lcoy-duration) var(--lcoy-ease);
+
+    // 悬停：左侧色条点亮为主题色，背景淡染并微微右移。
+    &:hover {
+      border-left-color: var(--lcoy-accent);
+      background: var(--lcoy-hover);
+      transform: translateX(2px);
+    }
   }
 
   &-meta {
@@ -1153,9 +1187,17 @@
     border: 1px solid var(--lcoy-primary-low);
     border-radius: var(--lcoy-radius);
     background: var(--lcoy-surface);
+    transition:
+      background-color var(--lcoy-duration) var(--lcoy-ease),
+      border-color var(--lcoy-duration) var(--lcoy-ease),
+      box-shadow var(--lcoy-duration) var(--lcoy-ease),
+      transform var(--lcoy-duration) var(--lcoy-ease);
 
     &:hover {
+      border-color: ~"color-mix(in srgb, var(--lcoy-accent) 35%, var(--lcoy-border))";
       background: var(--lcoy-hover);
+      box-shadow: var(--lcoy-shadow-card);
+      transform: translateY(-1px);
     }
   }
 
@@ -1265,6 +1307,48 @@
 
   &:hover {
     text-decoration: underline;
+  }
+}
+
+// 摘要分区依次淡入：数据是异步到达的，后加载的区块也自然出现，
+// 而不是突然整块弹出。减少动效时不做任何动画。
+@media (prefers-reduced-motion: no-preference) {
+  .LcoyUserSummary-section {
+    animation: lcoy-summary-in 280ms var(--lcoy-ease) both;
+  }
+
+  .LcoyUserSummary > :nth-child(2) .LcoyUserSummary-section,
+  .LcoyUserSummary > :nth-child(2).LcoyUserSummary-section {
+    animation-delay: 50ms;
+  }
+
+  .LcoyUserSummary > :nth-child(3) .LcoyUserSummary-section,
+  .LcoyUserSummary > :nth-child(3).LcoyUserSummary-section {
+    animation-delay: 100ms;
+  }
+
+  .LcoyUserSummary > :nth-child(n + 4) .LcoyUserSummary-section,
+  .LcoyUserSummary > :nth-child(n + 4).LcoyUserSummary-section {
+    animation-delay: 150ms;
+  }
+}
+
+@keyframes lcoy-summary-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .LcoyUserSummary-stat:hover,
+  .LcoySummaryList-item:hover,
+  .LcoySummaryUsers-item:hover {
+    transform: none;
   }
 }
 

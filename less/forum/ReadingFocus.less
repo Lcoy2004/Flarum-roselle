@@ -37,12 +37,13 @@
 }
 
 // ---------------------------------------------------------------------
-// 从列表进入话题：内容轻微上移淡入（类由 topic/layout.tsx 添加，
-// 280ms 后移除）。移动端与桌面一致。
+// 页面进入：内容轻微上移淡入（类由 shell/installShell.tsx 添加，
+// 280ms 后移除）。所有页面一致：列表、话题、个人资料等切换时
+// 都有一段短暂的衔接，而不是整块内容瞬间替换。
 // ---------------------------------------------------------------------
 @media (prefers-reduced-motion: no-preference) {
-  .Lcoy--entering .LcoyTopic .Page-hero--inline,
-  .Lcoy--entering .LcoyTopic .Page-content {
+  .Lcoy--entering .Page-hero--inline,
+  .Lcoy--entering .Page-content {
     animation: lcoy-page-enter var(--lcoy-duration-slow) var(--lcoy-ease);
   }
 }
