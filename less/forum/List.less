@@ -189,10 +189,10 @@
   border-bottom: 1px solid var(--lcoy-border);
   transition: background-color var(--lcoy-duration) var(--lcoy-ease);
 
-  // 悬停时整行淡淡地提亮，指针扫过时更容易定位当前行。
+  // 悬停时整行染上一层很淡的主题色，指针扫过时更容易定位当前行。
   &:hover,
   &:focus-within {
-    background: var(--lcoy-primary-very-low);
+    background: var(--lcoy-hover);
   }
 
   // 控件（⋮）：位于活动列之后的独立窄列中，高度
@@ -293,7 +293,8 @@
   flex: 1 1 auto;
   align-self: stretch;
   min-width: 0;
-  padding: var(--lcoy-space-5) var(--lcoy-space-1) var(--lcoy-space-5) 0;
+  // 上下 16px：摘要收为两行后，行与行之间保持紧凑而有呼吸感。
+  padding: var(--lcoy-space-4) var(--lcoy-space-1) var(--lcoy-space-4) 0;
 }
 
 // `.link-top-line`：--font-up-1（18.4px），行高 1.2，字重 400。
@@ -435,17 +436,30 @@
   }
 }
 
-// `.topic-excerpt`：16px，行高 1.4，primary-high，margin-top 4px。
+// `.topic-excerpt`：摘要收为两行，文字略小于标题一档，颜色加深：
+// 卡片是半透明的，背景图会从后面透出，primary-high 压在浅色图片上
+// 会发灰；primary-very-high 仍保持次要层次，却更易读。
 .LcoyTopic-excerpt {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
   margin-top: 6px;
   padding-right: 4px;
-  font-size: var(--lcoy-font-0);
-  line-height: 1.5;
-  color: var(--lcoy-primary-high);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--lcoy-primary-very-high);
   overflow-wrap: anywhere;
   min-width: 0;
   // 避免最后一行只剩一个词。
   text-wrap: pretty;
+
+  // 搜索结果的摘要就是结果本身：多给一行。
+  .DiscussionList--searchResults & {
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
 
   mark {
     background: none;

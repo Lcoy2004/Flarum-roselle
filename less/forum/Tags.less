@@ -133,7 +133,9 @@
   border-radius: var(--lcoy-radius-large);
   background:
     radial-gradient(120% 160% at 100% 0%, var(--lcoy-blob-1), transparent 62%),
+    radial-gradient(90% 130% at 0% 100%, var(--lcoy-blob-2), transparent 58%),
     linear-gradient(130deg, ~"color-mix(in srgb, var(--lcoy-accent) 7%, var(--lcoy-surface))", var(--lcoy-surface) 58%);
+  box-shadow: 0 1px 2px ~"color-mix(in srgb, var(--lcoy-primary) 5%, transparent)";
 }
 
 .LcoyTagsHero-copy {
@@ -375,13 +377,16 @@
   border: 1px solid var(--lcoy-border);
   border-radius: 12px;
   background: var(--lcoy-surface);
+  box-shadow: 0 1px 2px ~"color-mix(in srgb, var(--lcoy-primary) 5%, transparent)";
   transition:
     border-color var(--lcoy-duration) var(--lcoy-ease),
-    box-shadow var(--lcoy-duration) var(--lcoy-ease);
+    box-shadow var(--lcoy-duration) var(--lcoy-ease),
+    transform var(--lcoy-duration) var(--lcoy-ease);
 
   &:hover {
     border-color: ~"color-mix(in srgb, var(--tag-color, var(--lcoy-accent)) 40%, var(--lcoy-border))";
     box-shadow: var(--lcoy-shadow-card);
+    transform: translateY(-2px);
   }
 }
 
@@ -469,12 +474,14 @@
 // ---------------------------------------------------------------------
 .LcoyNow--marquee {
   .LcoyNow-viewport {
-    margin: 0 -2px;
-    padding: 2px;
+    // 留出卡片悬浮阴影与上移的空间，避免被裁掉。
+    margin: 0 -6px;
+    padding: 6px;
     overflow: hidden;
-    // 两端渐隐：卡片进出视口时柔和收边，而不是被硬切。
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 22px, #000 calc(100% - 22px), transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 22px, #000 calc(100% - 22px), transparent);
+    // 两端渐隐：卡片进出视口时柔和收边，而不是被硬切；
+    // 渐隐宽于卡片内边距，文字不会在半透明处被截断。
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 44px, #000 calc(100% - 44px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 44px, #000 calc(100% - 44px), transparent);
   }
 
   .LcoyNow-track {
@@ -540,6 +547,11 @@
       display: none;
     }
   }
+
+  .LcoyNow-item:hover,
+  .LcoyBoardRow:hover {
+    transform: none;
+  }
 }
 
 // ---------------------------------------------------------------------
@@ -601,7 +613,8 @@
   background: var(--lcoy-surface);
   transition:
     border-color var(--lcoy-duration) var(--lcoy-ease),
-    box-shadow var(--lcoy-duration) var(--lcoy-ease);
+    box-shadow var(--lcoy-duration) var(--lcoy-ease),
+    transform var(--lcoy-duration) var(--lcoy-ease);
 
   // 左侧色标：版块色自上而下渐隐。
   &::before {
@@ -620,6 +633,7 @@
   &:hover {
     border-color: ~"color-mix(in srgb, var(--tag-color, var(--lcoy-accent)) 40%, var(--lcoy-border))";
     box-shadow: var(--lcoy-shadow-card);
+    transform: translateY(-1px);
   }
 }
 
