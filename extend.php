@@ -101,7 +101,7 @@ $forumSettings = [
     'lcoy.embedded_replies' => ['lcoyEmbeddedReplies', true, 'boolval'],
     'lcoy.new_replies_bar' => ['lcoyNewRepliesBar', true, 'boolval'],
     // 帖子样式：'discourse'（默认）或 'direct'（同样的帖子，但用 avocado 的
-    // 时间线连接各头像：less/forum/PostDirect.less）。
+    // 时间线连接各头像：less/forum/topic/PostDirect.less）。
     'lcoy.post_style' => ['lcoyPostStyle', 'discourse', null],
     // 帖子的 "回复给"：'discourse'（↩ 名字位于页眉右侧）
     // 或 'avocado'（名字下方一行："↳ 回复给 [头像] 张三"）。
@@ -167,7 +167,7 @@ $forumSettings = [
 $settings = (new Extend\Settings())
     ->default(FontFamily::SETTING, FontFamily::INHERIT)
     ->registerLessConfigVar('config-lcoy-font', FontFamily::SETTING, FontFamily::class)
-    // 使用 SVG 的加载指示器（less/forum/Loader.less）：图形以 `data:` 形式
+    // 使用 SVG 的加载指示器（less/forum/motion/Loader.less）：图形以 `data:` 形式
     // 写入样式表，每个键都会在变更时重新编译该样式表。
     // 取值来自 LoaderLess，若出现意外情况则回退到 Flarum 的默认值
     // （一个坏值会让整个样式表崩溃）。

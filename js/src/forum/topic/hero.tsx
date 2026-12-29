@@ -5,7 +5,7 @@
  *
  * 标签扩展会给 hero 加 `DiscussionHero--colored` / `text-contrast--*`
  * 并用首个标签色作背景；颜色一律由 CSS 覆盖
- * （less/forum/Topic.less 的 `.DiscussionHero.LcoyTopicHero`），这里只负责
+ * （less/forum/topic/Topic.less 的 `.DiscussionHero.LcoyTopicHero`），这里只负责
  * 标记主题自己的头部。
  */
 import { extend } from 'flarum/common/extend';

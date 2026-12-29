@@ -17,12 +17,6 @@
 // ---------------------------------------------------------------------
 // 1. 搜索菜单
 // ---------------------------------------------------------------------
-@keyframes lcoy-search-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 .LcoySearchMenu {
   // Discourse 的 `--search-result-element-padding` 和 `--shadow-dropdown`。
   --lcoy-search-pad-y: 8px;
@@ -134,7 +128,7 @@
       border: 2px solid var(--lcoy-primary-low-mid);
       border-right-color: transparent;
       border-radius: 50%;
-      animation: lcoy-search-spin 1s infinite linear;
+      animation: lcoy-rotate-forever 1s infinite linear;
     }
   }
 

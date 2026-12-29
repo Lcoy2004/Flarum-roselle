@@ -13,10 +13,112 @@
 // =====================================================================
 
 // ---------------------------------------------------------------------
-// 主题中尚不存在的核心 keyframes。其余已位于
-// 各区域：lcoy-float-down/up（Components）、lcoy-toast-opening（Components）、
-// lcoy-fade-highlight（List）、lcoyHighlight 和 lcoyHeartBump（Posts）。
+// 共享 keyframes：被多个区域复用的动画都集中在这里，各区域只引用
+// 名称，不再各写一份（less 会合并为同一份 CSS，顺序无关）。
+// 只在一处使用的 keyframes 留在使用它的文件旁边。
 // ---------------------------------------------------------------------
+
+// 下拉菜单、用户卡片、新话题提示：自上而下浮入。
+@keyframes lcoy-float-down {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// 底部弹出的菜单/面板：自下而上浮入。
+@keyframes lcoy-float-up {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// 页面与分区入场：轻微上移并淡入（列表、话题、个人资料摘要共用）。
+@keyframes lcoy-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+// toast 从下方 2vh 处升起。
+@keyframes lcoy-toast-opening {
+  from {
+    transform: translateY(2vh);
+  }
+}
+
+// 遮罩与抽屉的淡入。
+@keyframes lcoy-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+// 定位到目标帖子时，正文高亮并逐渐淡出。
+@keyframes lcoy-fade-highlight {
+  0% {
+    background-color: var(--lcoy-accent-low);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+// 加载圆环旋转（搜索菜单、用户菜单等）。
+@keyframes lcoy-rotate-forever {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+// 减少动效时加载圆环（搜索菜单、用户菜单）改用的缓慢呼吸：
+// 不再旋转，但仍表达"进行中"。Loader.less 的 lcoy-loader-breathe
+// 依后台设置存在，不能跨文件依赖，故在此单独定义一份。
+@keyframes lcoy-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.45;
+  }
+}
+
+// 向外扩散并淡出的光环（在线圆点、新闻图标）。尺寸与起始透明度
+// 由使用方通过 `--lcoy-ping-*` 覆盖，默认是首页在线圆点的数值。
+@keyframes lcoy-live-ping {
+  0% {
+    opacity: var(--lcoy-ping-opacity, 0.6);
+    transform: scale(var(--lcoy-ping-scale, 1));
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(var(--lcoy-ping-scale-to, 2.6));
+  }
+}
+
 @keyframes lcoy-dissolve-up {
   0% {
     opacity: 1;
@@ -25,15 +127,6 @@
   100% {
     opacity: 0;
     transform: translateY(-10px);
-  }
-}
-
-@keyframes lcoy-rotate-forever {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
   }
 }
 
@@ -60,32 +153,6 @@
   }
   30% {
     transform: translateY(-0.2em);
-  }
-}
-
-// Discourse 的 `float-down`，用于新话题提示。
-@keyframes lcoy-motion-float-down {
-  0% {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-// 减少动效时加载圆环（搜索菜单、用户菜单）改用的缓慢呼吸：
-// 不再旋转，但仍表达"进行中"。Loader.less 的 lcoy-loader-breathe
-// 依后台设置存在，不能跨文件依赖，故在此单独定义一份。
-@keyframes lcoy-breathe {
-  0%,
-  100% {
-    opacity: 1;
-  }
-
-  50% {
-    opacity: 0.45;
   }
 }
 
@@ -762,7 +829,7 @@
   line-height: 1.4;
   white-space: normal;
   box-shadow: none;
-  animation: lcoy-motion-float-down 250ms ease-in-out forwards;
+  animation: lcoy-float-down 250ms ease-in-out forwards;
 
   &:hover,
   &:focus-visible,

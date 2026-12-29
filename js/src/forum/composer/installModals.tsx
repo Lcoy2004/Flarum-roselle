@@ -5,7 +5,7 @@
  * 标签位于字段内部，聚焦或填写时上移到边框处），以及
  * 密码正下方的 "忘记密码"。
  *
- * 其余弹窗（`.d-modal`）只由 CSS 负责（less/forum/Components.less）。
+ * 其余弹窗（`.d-modal`）只由 CSS 负责（less/forum/shell/Components.less）。
  *
  * 三个弹窗都位于按需加载的 chunk 中：按名称扩展。
  */

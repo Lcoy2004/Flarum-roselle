@@ -17,7 +17,7 @@ namespace Lcoy\Roselle\Theme\Loader;
 /**
  * 主题预置的加载指示器。
  *
- * 它们都是单色的：在 CSS 中作为遮罩使用（less/forum/Loader.less），颜色
+ * 它们都是单色的：在 CSS 中作为遮罩使用（less/forum/motion/Loader.less），颜色
  * 来自外部（主题的主色或后台选择的颜色）。因此填充为黑色：遮罩只关心
  * 不透明度。没有动画时（`prefers-reduced-motion` 会关闭 SVG 内的动画），
  * 每一个仍构成完整图形，而不是运动中途的某一帧。

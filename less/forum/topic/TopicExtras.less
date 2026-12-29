@@ -143,7 +143,7 @@ button.LcoyTopicMap-stat {
   border-radius: var(--lcoy-radius);
   background: var(--lcoy-surface);
   box-shadow: var(--lcoy-shadow-dropdown);
-  animation: lcoyFloatDown 250ms ease forwards;
+  animation: lcoy-float-down 250ms ease forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -664,7 +664,7 @@ button.LcoyTopicMap-stat {
   color: var(--lcoy-primary);
   font-size: 16px;
   line-height: 1.4;
-  animation: lcoyFloatDown 250ms ease forwards;
+  animation: lcoy-float-down 250ms ease forwards;
 }
 
 // 资料、徽章和大头像到位前只占位不显示：卡片一次长成，
@@ -677,20 +677,6 @@ button.LcoyTopicMap-stat {
 // 不再使用个人资料功能的双层遮罩：遮罩就是内容层。
 .LcoyUserCardRoot .LcoyUserCard.LcoyProfile--hasCardBg {
   background-image: var(--lcoy-user-card-bg);
-}
-
-// Discourse 菜单的 float-down（fk-d-menu.-animated），用户
-// 卡片也使用它。
-@keyframes lcoyFloatDown {
-  0% {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -940,7 +926,7 @@ button.LcoyTopicMap-stat {
   border-radius: var(--lcoy-radius);
   background: var(--lcoy-surface);
   box-shadow: var(--lcoy-shadow-dropdown);
-  animation: lcoyFloatDown 250ms ease forwards;
+  animation: lcoy-float-down 250ms ease forwards;
 
   .LoadingIndicator {
     margin: var(--lcoy-space-3) auto;

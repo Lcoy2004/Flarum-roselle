@@ -1,44 +1,48 @@
 // Lcoy —— 受 Discourse（Horizon）启发的 Flarum 2 主题。
 // 顺序很重要：令牌在前，然后是基础、外壳和各页面。
+// 目录按界面区域划分：shell（外壳与通用组件）、list（列表与标签）、
+// topic（话题）、user（个人资料与菜单）、composer（编辑器）、
+// motion（动效与加载指示器）、features（带后端的功能）、thirdparty（扩展）。
+// 导入顺序沿用原有的层叠顺序，不随目录调整而改变。
 
 @import "fonts.less";
 @import "common/tokens.less";
 
 // 外壳
-@import "forum/Core.less";
-@import "forum/Icons.less";
-@import "forum/Components.less";
-@import "forum/Shell.less";
-@import "forum/Header.less";
-@import "forum/Sidebar.less";
-@import "forum/Shortcuts.less";
-@import "forum/ThemePreview.less";
-@import "forum/Mobile.less";
-@import "forum/MobileNav.less";
+@import "forum/shell/Core.less";
+@import "forum/shell/Icons.less";
+@import "forum/shell/Components.less";
+@import "forum/shell/Shell.less";
+@import "forum/shell/Header.less";
+@import "forum/shell/Sidebar.less";
+@import "forum/shell/Shortcuts.less";
+@import "forum/shell/ThemePreview.less";
+@import "forum/shell/Mobile.less";
+@import "forum/shell/MobileNav.less";
 
 // 话题列表
-@import "forum/List.less";
-@import "forum/MobileCards.less";
-@import "forum/Navigation.less";
-@import "forum/Hero.less";
-@import "forum/Tags.less";
+@import "forum/list/List.less";
+@import "forum/list/MobileCards.less";
+@import "forum/list/Navigation.less";
+@import "forum/list/Hero.less";
+@import "forum/list/Tags.less";
 
 // 话题
-@import "forum/Topic.less";
-@import "forum/ReadingFocus.less";
-@import "forum/Posts.less";
-@import "forum/Timeline.less";
-@import "forum/TopicExtras.less";
+@import "forum/topic/Topic.less";
+@import "forum/topic/ReadingFocus.less";
+@import "forum/topic/Posts.less";
+@import "forum/topic/Timeline.less";
+@import "forum/topic/TopicExtras.less";
 
 // 个人资料、菜单、编辑器、搜索和设置
-@import "forum/Menus.less";
-@import "forum/UserMenu.less";
-@import "forum/Review.less";
-@import "forum/Composer.less";
-@import "forum/TagModal.less";
-@import "forum/Search.less";
-@import "forum/Settings.less";
-@import "forum/User.less";
+@import "forum/shell/Menus.less";
+@import "forum/user/UserMenu.less";
+@import "forum/features/Review.less";
+@import "forum/composer/Composer.less";
+@import "forum/list/TagModal.less";
+@import "forum/list/Search.less";
+@import "forum/user/Settings.less";
+@import "forum/user/User.less";
 
 // 带后端的功能
 @import "forum/features/Community.less";
@@ -53,9 +57,9 @@
 @import "forum/Gaps.less";
 
 // Discourse 的动效（放在最后：调整 spinner、提示和 toast）
-@import "forum/Motion.less";
+@import "forum/motion/Motion.less";
 // 带 SVG 的加载指示器（放在 Motion 之后，因为后者会调整圆环）。
-@import "forum/Loader.less";
+@import "forum/motion/Loader.less";
 
 // 第三方扩展（FoF）采用 Discourse 外观
 @import "forum/thirdparty/BestAnswer.less";
@@ -78,7 +82,7 @@
 
 // "直聊"式帖子的样式（Avocado 的对话模式）：放在
 // 第三方扩展之后，因为它会重做这些扩展重新修饰的操作栏。
-@import "forum/PostDirect.less";
+@import "forum/topic/PostDirect.less";
 
 // 长表单弹窗：宽幅、分栏，保存按钮固定（放在
 // 最后：优先于核心和扩展的弹窗尺寸）。

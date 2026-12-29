@@ -455,7 +455,7 @@ const CORE_CARDS: CardDef[] = [
   },
   {
     // Discourse 风格的帖子，使用 avocado 时间线连接头像
-    // （less/forum/PostDirect.less，通过 Lcoy--postDirect 类）。对所有人生效：
+    // （less/forum/topic/PostDirect.less，通过 Lcoy--postDirect 类）。对所有人生效：
     // 该选择仅由管理员设置。
     id: 'post-style',
     group: 'topic',

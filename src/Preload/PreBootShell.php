@@ -70,7 +70,7 @@ final class PreBootShell
             'Lcoy--noSidebar' => ! $sidebar,
             'Lcoy--headerSearch' => $bool('lcoyHeaderSearch', false),
             'Lcoy--noEventPosts' => ! $bool('lcoyTopicEventPosts', true),
-            // 连接各头像的时间线（less/forum/PostDirect.less）。
+            // 连接各头像的时间线（less/forum/topic/PostDirect.less）。
             'Lcoy--postDirect' => ($attrs['lcoyPostStyle'] ?? null) === 'direct',
         ]));
 
@@ -152,7 +152,7 @@ JS;
       if (!app || !header || !secondary) return false;
       app.classList.add.apply(app.classList, c.classes.concat(open ? ['Lcoy--sidebarOpen'] : []));
       if (c.logoOnly) header.classList.add('LcoyHeader--logoOnly');
-      // 胶囊按钮的圆角变量挂在 <html> 上（less/forum/Components.less），
+      // 胶囊按钮的圆角变量挂在 <html> 上（less/forum/shell/Components.less），
       // 避免根元素使用 :has() 造成整页样式重算。
       if (c.classes.indexOf('Lcoy--pillButtons') !== -1) document.documentElement.classList.add('Lcoy--pillButtons');
       var title = header.querySelector('.Header-title');

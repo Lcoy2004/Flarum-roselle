@@ -39,7 +39,7 @@ export default function installShell() {
   installMobileViewport();
   installReadingFocus();
 
-  // 所有页面进入时轻微上移淡入（ReadingFocus.less 的 lcoy-page-enter）：
+  // 所有页面进入时轻微上移淡入（lcoy-rise，见 ReadingFocus.less）：
   // 列表、话题、个人资料之间切换都有短暂的衔接，而不是瞬间替换。
   // 关闭系统动画时不添加类（CSS 里同样有 prefers-reduced-motion 兜底）。
   extend(Page.prototype, 'oncreate', function () {
@@ -76,7 +76,7 @@ export default function installShell() {
         'Lcoy--headerSearch': forumBool('lcoyHeaderSearch', false),
         'Lcoy--noEventPosts': !forumBool('lcoyTopicEventPosts', true),
         'Lcoy--stickyAvatar': forumBool('lcoyTopicStickyAvatar', false),
-        // 连接头像的时间线（less/forum/PostDirect.less）。
+        // 连接头像的时间线（less/forum/topic/PostDirect.less）。
         'Lcoy--postDirect': app.forum.attribute('lcoyPostStyle') === 'direct',
       }).split(' ')
     );

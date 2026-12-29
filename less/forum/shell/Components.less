@@ -459,28 +459,6 @@ textarea.FormControl {
 // 卡片，边框和 `--shadow-dropdown` 阴影；条目内边距 8px × 4px，
 // 图标距文字 8px。以 `float-down` 下降展开（250ms）。
 // ---------------------------------------------------------------------
-@keyframes lcoy-float-down {
-  0% {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes lcoy-float-up {
-  0% {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 .Dropdown-menu {
   font-size: 16px;
   color: var(--lcoy-primary);
@@ -1251,12 +1229,6 @@ textarea.FormControl {
 // （`.fk-d-toast`）：右上角带边框和阴影的白色卡片，
 // 从下方 2vh 处以 300ms 进入。
 // ---------------------------------------------------------------------
-@keyframes lcoy-toast-opening {
-  from {
-    transform: translateY(2vh);
-  }
-}
-
 .Alert {
   padding: 0.5em 1em;
   border-radius: 0;

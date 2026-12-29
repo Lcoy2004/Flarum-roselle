@@ -1285,19 +1285,9 @@
 // 目标帖子高亮（/d/x/N）：Discourse 的 background-fade-highlight
 // ——帖子正文（非头像）使用浅高亮色，并逐渐淡出。
 // ---------------------------------------------------------------------
-@keyframes lcoyHighlight {
-  0% {
-    background-color: var(--lcoy-accent-low);
-  }
-
-  100% {
-    background-color: transparent;
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .LcoyTopic .PostStream-item.LcoyHighlight .Post-main {
-    animation: lcoyHighlight 2.5s ease-out;
+    animation: lcoy-fade-highlight 2.5s ease-out;
   }
 }
 

@@ -1037,14 +1037,27 @@
   display: block;
 }
 
-// "统计"、"最佳话题"…：Discourse 的大写 h3。
+// "统计"、"最佳话题"…：Discourse 的大写 h3。左侧加一小段主题色竖条，
+// 与侧栏激活态同色，让各分区的起点更清晰。
 .LcoyUserSummary-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0 0 10px;
   font-size: 1.17em;
   font-weight: 700;
   line-height: 1.4;
   text-transform: uppercase;
   color: var(--lcoy-primary);
+
+  &::before {
+    content: '';
+    flex: none;
+    width: 3px;
+    height: 0.9em;
+    border-radius: 2px;
+    background: var(--lcoy-accent);
+  }
 }
 
 .LcoyUserSummary-section {
@@ -1314,7 +1327,7 @@
 // 而不是突然整块弹出。减少动效时不做任何动画。
 @media (prefers-reduced-motion: no-preference) {
   .LcoyUserSummary-section {
-    animation: lcoy-summary-in 280ms var(--lcoy-ease) both;
+    animation: lcoy-rise 280ms var(--lcoy-ease) both;
   }
 
   .LcoyUserSummary > :nth-child(2) .LcoyUserSummary-section,
@@ -1330,17 +1343,6 @@
   .LcoyUserSummary > :nth-child(n + 4) .LcoyUserSummary-section,
   .LcoyUserSummary > :nth-child(n + 4).LcoyUserSummary-section {
     animation-delay: 150ms;
-  }
-}
-
-@keyframes lcoy-summary-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
   }
 }
 

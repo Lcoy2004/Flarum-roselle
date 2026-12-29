@@ -4,7 +4,7 @@
  * 现成的图案来自 admin 的 payload（src/Theme/Loader/
  * LoaderAdminPayload.php），与发送到论坛样式表的来源相同：
  * 预览没有自己的一份 SVG 副本。预览使用遮罩绘制，与论坛相同
- * （less/forum/Loader.less），因此显示的是真实颜色和尺寸。
+ * （less/forum/motion/Loader.less），因此显示的是真实颜色和尺寸。
  *
  * 每次保存这些键都会重新编译论坛 CSS（它们是 LESS
  * 变量）：这里没有任何操作按按键保存。自定义 SVG 只在点击

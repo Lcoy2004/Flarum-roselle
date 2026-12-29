@@ -285,16 +285,17 @@ html.Lcoy--overlayLock body {
       }
     }
 
-    // 激活（--d-sidebar-active-*）：浅灰色，半粗体。
+    // 激活（--d-sidebar-active-*）：主题色淡染，图标用强调色，半粗体，
+    // 与悬停的淡染呼应，一眼能看出当前所在区域。
     &[active='true'],
     &.active {
-      background: var(--lcoy-primary-100);
+      background: var(--lcoy-selected);
       color: var(--lcoy-primary-very-high);
       font-weight: 600;
 
       > .Button-icon,
       > .icon:not(.LcoyCategorySymbol) {
-        color: var(--lcoy-primary-very-high);
+        color: var(--lcoy-accent);
       }
     }
   }
@@ -729,11 +730,6 @@ html.Lcoy--overlayLock body {
 @keyframes lcoy-panel-in {
   from { transform: translateX(-100%); }
   to { transform: none; }
-}
-
-@keyframes lcoy-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
 }
 
 // 偏好减少动效的用户会直接得到已打开的面板（此时 Discourse 让

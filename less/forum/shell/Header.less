@@ -455,22 +455,10 @@
   justify-content: center;
   gap: var(--lcoy-space-3);
   min-width: 0;
-  animation: lcoy-header-topic-in 0.25s ease-out;
+  animation: lcoy-rise 0.25s ease-out;
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;
-  }
-}
-
-@keyframes lcoy-header-topic-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
   }
 }
 

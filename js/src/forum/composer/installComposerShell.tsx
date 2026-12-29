@@ -10,7 +10,7 @@
  *
  * 行为仍由核心负责（打开、调整大小、最小化、
  * 全屏、提交）; 这里只更换 ItemList 中的项和类名
- * —— 布局由 CSS 负责（`less/forum/Composer.less`）。
+ * —— 布局由 CSS 负责（`less/forum/composer/Composer.less`）。
  *
  * Composer、DiscussionComposer、ReplyComposer 和 EditPostComposer 位于按需
  * 加载的 chunk 中：按模块名扩展。

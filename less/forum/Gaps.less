@@ -550,19 +550,12 @@ details.LcoySpoiler {
   background: var(--lcoy-accent-low);
   color: var(--lcoy-accent);
   font-size: var(--lcoy-font-down-1);
-  animation: LcoyFloatDown 250ms ease-in-out forwards;
+  animation: lcoy-float-down 250ms ease-in-out forwards;
 
   &:hover,
   &:focus-visible {
     background: var(--lcoy-accent-low);
     color: var(--lcoy-accent-hover);
-  }
-}
-
-@keyframes LcoyFloatDown {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
   }
 }
 

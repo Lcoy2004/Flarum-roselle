@@ -249,14 +249,6 @@
 }
 
 // 读者返回时所处的话题行（`background-fade-highlight`）。
-@keyframes lcoy-fade-highlight {
-  0% {
-    background-color: var(--lcoy-accent-low);
-  }
-  100% {
-    background-color: transparent;
-  }
-}
 @media (prefers-reduced-motion: no-preference) {
   .LcoyList .DiscussionListItem.LcoyListItem--highlighted {
     animation: lcoy-fade-highlight 2.5s ease-out;

@@ -20,7 +20,7 @@ use Flarum\Settings\SettingsRepositoryInterface;
 use Lcoy\Roselle\Theme\Logo\SvgSanitizer;
 
 /**
- * 加载指示器的 LESS 变量（less/forum/Loader.less）。
+ * 加载指示器的 LESS 变量（less/forum/motion/Loader.less）。
  *
  * SVG 以 `data:` 的形式写入论坛样式表——而不是每页的 payload：样式表本就
  * 只下载一次并缓存，这样指示器对 `#flarum-loading` 也生效，而它在 JS

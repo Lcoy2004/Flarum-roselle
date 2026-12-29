@@ -16,7 +16,7 @@
  * 面板占据其下方的屏幕。
  *
  * 结构和类名遵循 Discourse 的 `search-menu/*` 组件；
- * CSS（less/forum/Search.less）只在
+ * CSS（less/forum/list/Search.less）只在
  * `.LcoySearchMenu` 内生效，以免与通用类名冲突。
  */
 import app from 'flarum/forum/app';

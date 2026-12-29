@@ -308,7 +308,7 @@ function extendProfileHero() {
     // 核心的 `ul.UserCard-info` 是一条自由的 flex 行：位置/网站/简介、
     // 最佳答案、关注者、积分、徽章和简介（块级）全在同一行中，
     // 会错位。这里把它变成三条：事实、
-    // 数字/徽章胶囊以及简介（见 less/forum/User.less 中的 LcoyProfileInfo）。
+    // 数字/徽章胶囊以及简介（见 less/forum/user/User.less 中的 LcoyProfileInfo）。
     if (items.has('info')) {
       const info = this.infoItems();
 
