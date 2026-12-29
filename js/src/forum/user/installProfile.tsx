@@ -118,7 +118,7 @@ function extendUserStream() {
     // 否则两者混在同一串里，新讨论会淹没在回帖中间。
     const route = app.current.get('routeName') || '';
 
-    if (route === 'user.activity' || route === 'user.posts') {
+    if (route === 'user.activity') {
       params.filter = { ...(params.filter || {}), lcoyReplies: 1 };
     }
 

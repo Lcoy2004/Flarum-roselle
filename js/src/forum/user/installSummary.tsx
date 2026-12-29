@@ -57,15 +57,15 @@ export default function installSummary() {
   });
 
   extend(UserPage.prototype, 'navItems', function (this: UserPage, items: ItemList<Mithril.Children>) {
-    if (!this.user || !items.has('posts')) return;
+    if (!this.user) return;
 
-    (items.get('posts') as any).attrs.href = app.route('user.activity', { username: this.user.slug() });
-  });
+    if (items.has('posts')) {
+      (items.get('posts') as any).attrs.href = app.route('user.activity', { username: this.user.slug() });
+    }
 
-  extend(UserPage.prototype, 'navItems', function (this: UserPage, items: ItemList<Mithril.Children>) {
     // 论坛属性在这里读取，而不是在 install 中：在 initializer 里
     // `app.forum` 还不存在。
-    if (!this.user || !forumBool('lcoyUserSummary', true)) return;
+    if (!forumBool('lcoyUserSummary', true)) return;
 
     items.add(
       'summary',

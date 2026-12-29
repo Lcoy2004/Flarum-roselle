@@ -46,9 +46,9 @@ export default class DraftsUserPage<Attrs extends IUserPageAttrs = IUserPageAttr
 
   show(user: User): void {
     // 草稿属于撰写者：在他人资料页上该标签不存在，手动输入的
-    // URL 会跳转到对方的帖子页。
+    // URL 会跳转到对方的资料默认页（摘要）。
     if (user !== app.session.user || !draftsOn()) {
-      m.route.set(app.route('user.posts', { username: user.slug() }), undefined, { replace: true });
+      m.route.set(app.route.user(user), undefined, { replace: true });
       return;
     }
 

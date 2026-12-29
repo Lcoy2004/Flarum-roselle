@@ -318,12 +318,10 @@ export default class UserMenu extends Component<UserMenuAttrs> {
     // 不要“摘要”：“个人资料”已经开始于“讨论”（资料的默认标签页）。
 
     if (!items.has('lcoyActivity')) {
-      // “个人资料”落在讨论；这一项直达回复（不再混入新讨论）。
-      const route = app.routes['user.activity'] ? 'user.activity' : 'user.posts';
-
+      // “个人资料”落在摘要；这一项直达回复（不再混入新讨论）。
       items.add(
         'lcoyActivity',
-        <LinkButton icon="far fa-comment" href={app.route(route, { username: user.slug() })}>
+        <LinkButton icon="far fa-comment" href={app.route('user.activity', { username: user.slug() })}>
           {um('profile.replies')}
         </LinkButton>,
         94
