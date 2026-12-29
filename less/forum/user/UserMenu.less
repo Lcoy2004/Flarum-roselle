@@ -94,7 +94,8 @@
   --lcoy-um-item-padding: 0.5em 1rem;
 
   position: absolute;
-  top: 100%;
+  // 贴齐页头底边：包裹层比页头矮，直接 100% 会让菜单压住页头。
+  top: ~"calc(100% + (var(--lcoy-header-height) - 2.55rem) / 2)";
   right: 0;
   z-index: 1000;
   display: flex;
@@ -353,7 +354,8 @@
     flex-shrink: 0;
     width: 2em;
     height: 2em;
-    margin: 0.3em 1em auto 0;
+    // 与条目文字中轴对齐，不再因顶部 0.3em 偏移而偏高。
+    margin: 0 1em 0 0;
     overflow: visible;
 
     .Avatar {
@@ -397,7 +399,7 @@
     flex-shrink: 0;
     width: 2em;
     height: 2em;
-    margin: 0.3em 1em auto 0;
+    margin: 0 1em 0 0;
     border-radius: 50%;
   }
 

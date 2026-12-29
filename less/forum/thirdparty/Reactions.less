@@ -11,8 +11,9 @@
     display: inline-flex;
     align-items: center;
     gap: 0;
-    height: 34px;
-    padding: 1px 6px;
+    // 与同一行其余操作按钮同高（38px）。
+    height: 38px;
+    padding: 0 6px;
   }
 
   &.LcoyReactions--static {
@@ -254,8 +255,10 @@
 // 已用 emoji 回应：它取代心形；悬停为"取消"的
 // 灰色（`has-reacted.can-toggle-reaction`）。
 .LcoyReact-button--emoji.Button {
+  box-sizing: border-box;
   width: 38.78px;
-  padding: 8px 0;
+  height: 38px;
+  padding: 0;
   justify-content: center;
 
   .Button-label {

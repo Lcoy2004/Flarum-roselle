@@ -140,6 +140,9 @@
 }
 
 .LcoyUserHero .UserCard-avatar {
+  // 核心 AvatarEditor 是 inline-block，基线以下会多出约 5px 行框；
+  // 改成块级后包装层高度与头像严格一致，角标才能贴准头像。
+  display: block;
   width: auto;
   height: auto;
   margin: 0 20px 10px 0;
@@ -167,12 +170,12 @@
   opacity: 0;
 }
 
-// "flair"：分组图标位于其颜色的 40px 圆中，距头像右边距
-// 向内 16px，距底部 8px。
+// "flair"：分组图标位于其颜色的 40px 圆中，落在头像右下角内侧
+// （头像右/下各有 20/10px 外边距，这里减去外边距再内缩 8px）。
 .LcoyAvatarFlair {
   position: absolute;
-  right: 16px;
-  bottom: 8px;
+  right: 28px;
+  bottom: 18px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -317,16 +320,17 @@
     gap: 0.42em;
     min-width: 0;
     max-width: 100%;
-    min-height: 1.9em;
+    // 固定胶囊高度，社交按钮等内联元素不会把个别胶囊撑高。
+    height: 1.9em;
     margin: 0;
-    padding: 0.22em 0.75em;
+    padding: 0 0.75em;
     border: 1px solid var(--lcoy-border);
     border-radius: 999px;
     background: var(--lcoy-primary-low);
     color: var(--lcoy-primary-high);
     font-size: 0.8125em;
     font-weight: 500;
-    line-height: 1.35;
+    line-height: 1;
     white-space: nowrap;
     transition: background var(--lcoy-duration) ease, border-color var(--lcoy-duration) ease, color var(--lcoy-duration) ease;
 
@@ -589,12 +593,32 @@
 .LcoyUserHero--collapsed {
   border-bottom: 1px solid var(--lcoy-border);
 
+  // 收缩头部只有一行：头像、名称与控件垂直居中。
+  // 提高一级特异性以压过桌面端的网格规则（align-items: start）。
+  &.LcoyUserHero > .darkenBackground > .container {
+    align-items: center;
+  }
+
+  .LcoyUserHero-avatar {
+    align-self: center;
+  }
+
+  // 桌面端网格在收缩态只保留一行，去掉隐藏的信息行与底部留白，
+  // 让头像、名称和控件共享同一条中轴。
+  @media @tablet-up {
+    &.LcoyUserHero > .darkenBackground > .container {
+      grid-template-areas: 'avatar names follow controls';
+      grid-template-rows: auto;
+      padding-bottom: 0;
+    }
+  }
+
   .UserCard-profile {
     padding-top: 0;
   }
 
   .UserCard-avatar {
-    margin: 0 10px 10px 0;
+    margin: 0 10px 0 0;
 
     .Avatar {
       --size: 45px;
@@ -605,8 +629,8 @@
   }
 
   .LcoyAvatarFlair {
-    right: 2px;
-    bottom: 8px;
+    right: 14px;
+    bottom: 4px;
     width: 20px;
     height: 20px;
     font-size: 11px;
@@ -806,7 +830,12 @@
 
 .LcoyUserNav-primary {
   border-top: 1px solid var(--lcoy-border);
-  border-bottom: 1px solid var(--lcoy-border);
+
+  // 只有后面还有次导航时才需要底线；否则会叠上外层 `.LcoyUserNav`
+  // 的底线，多出 1px 造成上下边框不对称。
+  &:not(:last-child) {
+    border-bottom: 1px solid var(--lcoy-border);
+  }
 }
 
 // 没有统计行时，上边框就是收缩头部的边框。
@@ -1117,24 +1146,27 @@
   }
 
   &-icon {
+    // 基线对齐会让图标比标签低约 0.5px；单独垂直居中。
+    align-self: center;
     margin: 0 2px;
     font-size: 0.9em;
+    line-height: 1;
     color: var(--lcoy-love);
   }
 }
 
-// 两个 50% 的列，每个列表占 95% 宽度。
+// 两列等分并留出列间距；列表撑满各自列宽。
 .LcoyUserSummary-columns {
   display: flex;
   flex-wrap: wrap;
+  gap: 0 28px;
 }
 
 .LcoyUserSummary-columns > .LcoyUserSummary-section {
-  width: 50%;
+  width: calc(50% - 14px);
 }
 
 .LcoySummaryList {
-  max-width: 95%;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1488,7 +1520,8 @@
     gap: 0.35em 0.4em;
 
     > li {
-      padding: 0.2em 0.6em;
+      // 高度由基础规则统一为 1.9em，只收窄左右内边距。
+      padding: 0 0.6em;
       font-size: 0.78em;
     }
   }
@@ -1538,6 +1571,10 @@
     .UserCard-avatar {
       margin: 0 10px 10px 0;
     }
+  }
+
+  .LcoyUserSummary-columns {
+    gap: 0;
   }
 
   .LcoyUserSummary-columns > .LcoyUserSummary-section {
