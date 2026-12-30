@@ -614,8 +614,12 @@
     background: none !important;
     box-shadow: none;
     color: var(--lcoy-primary) !important;
+    // 链接与按钮统一继承站点的字体、字号与字距；否则更换站点字体后，
+    // “管理后台”这类 LinkButton 可能因字距/字体回退看起来比其他项大。
+    font-family: inherit;
     font-size: 1rem;
     font-weight: normal;
+    letter-spacing: normal;
     line-height: 1.4;
     text-align: left;
     text-decoration: none;
