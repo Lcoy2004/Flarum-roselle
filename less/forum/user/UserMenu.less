@@ -158,10 +158,9 @@
   flex-direction: column;
   flex: 0 0 auto;
 
-  // 个人主页标签固定在底部，上方标签固定从顶部开始；
-  // 不再依赖 justify-content，也不随面板内容高度变化。
+  // 个人主页标签紧跟在上方标签之后，保持一眼可见；
+  // 菜单高度已固定，位置不会随切换标签变化。
   &--bottom {
-    margin-top: auto;
     border-top: 1px solid var(--lcoy-border);
   }
 }
