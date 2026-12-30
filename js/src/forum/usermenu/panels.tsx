@@ -130,7 +130,7 @@ export function NotificationSkeleton(rows = 8): Mithril.Children {
   return (
     <ul className="LcoyUserMenu-list LcoyUserMenu-list--loading" aria-busy="true">
       {Array.from({ length: rows }, (_, index) => (
-        <li className="LcoyUserMenu-item LcoyUserMenu-item--skeleton">
+        <li key={index} className="LcoyUserMenu-item LcoyUserMenu-item--skeleton">
           <div className="LcoyUserMenu-skeletonRow">
             <span className="LcoySkeleton LcoyUserMenu-skeletonAvatar" />
             <span className="LcoyUserMenu-itemText">
@@ -458,16 +458,14 @@ export class ReviewPanel extends Component {
 // 扩展 `SessionDropdown.prototype.items` 添加的）。
 // ---------------------------------------------------------------------
 
+/** 跟随条目（或退出、切换主题）会关闭菜单，与 Discourse 的 `closeUserMenu` 一致。 */
+function closeOnItemClick(e: MouseEvent): void {
+  if ((e.target as HTMLElement).closest('a, button')) userMenu.close();
+}
+
 export function ProfilePanel(items: ItemList<Mithril.Children>): Mithril.Children {
   return (
-    <ul
-      className="LcoyUserMenu-profile"
-      onclick={(e: MouseEvent) => {
-        // 跟随条目（或退出、切换主题）会关闭菜单，与 Discourse 的
-        // `closeUserMenu` 一致。
-        if ((e.target as HTMLElement).closest('a, button')) userMenu.close();
-      }}
-    >
+    <ul className="LcoyUserMenu-profile" onclick={closeOnItemClick}>
       {listItems(items.toArray())}
     </ul>
   );

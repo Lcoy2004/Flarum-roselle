@@ -173,12 +173,11 @@
   }
 }
 
-// 紧凑的图标标签栏，每个按钮高 28px；面板内容较少的标签页
-// 可以随标签栏一起收紧，不会在下方留下大片空白。
+// `.btn.user-menu-tab`：紧凑的标签按钮，每个高 38px。
 .LcoyUserMenu-tab {
   position: relative;
   display: flex;
-  padding: 0.0625em;
+  padding: 0.25em;
   border: 1px solid transparent;
   border-radius: 0;
   background: none;
@@ -195,7 +194,7 @@
 
 .LcoyUserMenu-tabIcon {
   display: flex;
-  padding: 0.25em;
+  padding: 0.375em;
   border-radius: var(--lcoy-radius);
   color: var(--lcoy-primary-medium);
 
@@ -417,7 +416,6 @@
     border-radius: 50%;
   }
 
-
   .LcoyUserMenu-iconWrapper {
     position: absolute;
     top: -0.45em;
@@ -575,25 +573,31 @@
 }
 
 // ---------------------------------------------------------------------
-// 个人资料标签页（`#quick-access-profile`）：会话菜单的条目
-// 排成最高 3.25em 的行，灰色图标和普通标签。
+// 个人资料标签页（`#quick-access-profile`）：剩余入口做成方块按钮，
+// 两列排布；管理后台放在最后单独一行，普通用户没有该项时仍保持两列铺满。
 // ---------------------------------------------------------------------
 .LcoyUserMenu-profile {
-  display: flex;
+  display: grid;
   flex: 1 1 auto;
-  flex-direction: column;
-  flex-wrap: nowrap;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 1px;
   min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--lcoy-border);
   overflow-y: auto;
   overscroll-behavior: contain;
 
   > li {
     display: flex;
     flex-direction: column;
-    flex: 1 1 auto;
+    min-width: 0;
     min-height: 0;
-    box-sizing: border-box;
-    width: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: var(--lcoy-surface);
 
     &:hover,
     &:focus-within {
@@ -601,27 +605,31 @@
     }
   }
 
-  // Discourse 在状态与其余内容之间的 `<hr>`。
+  // 会话菜单的分隔线在方块网格中不再需要。
   > li.Dropdown-separator {
-    flex: 0 0 auto;
-    height: 0;
-    max-height: none;
-    margin: 0;
-    border-top: 1px solid var(--lcoy-border);
-    background: none;
+    display: none;
+  }
+
+  // 管理后台放在最后单独一行：普通用户没有该入口时，
+  // 前面的两列两行仍能自然铺满面板。
+  > li.item-administration {
+    grid-column: ~"1 / -1";
+    order: 10;
   }
 
   > li > a,
   > li > .Button,
   > li > button {
     display: flex;
+    flex-direction: column;
     align-items: center;
+    justify-content: center;
     flex: 1 1 auto;
     width: 100%;
     height: auto;
     min-height: 0;
     margin: 0;
-    padding: 0 1rem;
+    padding: 8px;
     border: 0;
     border-radius: 0;
     background: none !important;
@@ -630,42 +638,45 @@
     // 链接与按钮统一继承站点的字体、字号与字距；否则更换站点字体后，
     // “管理后台”这类 LinkButton 可能因字距/字体回退看起来比其他项大。
     font-family: inherit;
-    font-size: 1rem;
+    font-size: 0.9375rem;
     font-weight: normal;
     letter-spacing: normal;
-    line-height: 1.4;
-    text-align: left;
+    line-height: 1.3;
+    text-align: center;
     text-decoration: none;
-    justify-content: flex-start;
-    white-space: nowrap;
+    white-space: normal;
     transition: none;
-    // 间距只由图标的右外边距给出：`.Button` 自带的 7px gap 叠在
-    // 0.5em 之上会让图标离文字过远。
-    gap: 0;
+    gap: 8px;
 
     .Button-icon,
     .icon {
-      // 1.1em：Lucide 的 24 视框自带内边距，按 1em 绘制时图案比
-      // 中文正文的字面明显小一圈，看起来像没有对齐。
-      width: 1.1em;
-      height: 1.1em;
+      width: 1.5em;
+      height: 1.5em;
       flex-shrink: 0;
-      margin: 0 0.5em 0 0;
+      margin: 0;
       color: var(--lcoy-primary-medium);
       font-size: 1em;
       line-height: 1;
-      text-align: center;
+      transition: color var(--lcoy-duration) var(--lcoy-ease);
     }
 
     .Button-label {
       overflow: hidden;
+      max-width: 100%;
       text-overflow: ellipsis;
+      white-space: normal;
       font-weight: normal;
+      line-height: 1.3;
     }
 
     &:hover,
     &:focus-visible {
       text-decoration: none;
+
+      .Button-icon,
+      .icon {
+        color: var(--lcoy-accent);
+      }
     }
   }
 }
@@ -702,10 +713,10 @@
     padding-block: 0.15em;
   }
 
-  // 手机端个人主页面板占满屏幕，条目保持紧凑高度而不是被拉长。
-  .LcoyUserMenu-profile > li {
-    flex: 0 0 auto;
-    height: 2.75em;
+  // 手机端个人主页保持方块按钮的紧凑高度，不随全屏菜单拉长。
+  .LcoyUserMenu-profile {
+    grid-auto-rows: 88px;
+    align-content: start;
   }
 }
 

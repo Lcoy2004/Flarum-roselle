@@ -64,7 +64,14 @@ export function filteredNotifications(filter: NotificationFilter): Notification[
 
 /** 标签页气泡上的数字：已加载项中该组的未读数。 */
 export function unreadCount(filter: NotificationFilter): number {
-  return filteredNotifications(filter).filter((notification) => !notification.isRead()).length;
+  // 每个标签页每次绘制都会调用：直接单次遍历，避免创建两个中间数组。
+  let count = 0;
+
+  for (const notification of loadedNotifications()) {
+    if (!notification.isRead() && matches(notification, filter)) count++;
+  }
+
+  return count;
 }
 
 /** 与核心的 `Notification.markAsRead()` 一致，用于不是它组件的条目。 */

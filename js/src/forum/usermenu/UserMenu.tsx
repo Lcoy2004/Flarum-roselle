@@ -74,7 +74,7 @@ export default class UserMenu extends Component<UserMenuAttrs> {
         className={classList('LcoyUserMenu', 'user-menu', 'show-avatars')}
         id="lcoy-user-menu"
         data-tab-id={current?.id}
-        onkeydown={this.onkeydown.bind(this)}
+        onkeydown={this.onkeydown}
       >
         <div className="LcoyUserMenu-bodyContents">
           <div className="LcoyUserMenu-tabs" role="tablist" aria-orientation="vertical" aria-label={umText('sr_menu_tabs')}>
@@ -304,7 +304,6 @@ export default class UserMenu extends Component<UserMenuAttrs> {
    * 活动、消息以及浅色/深色模式。
    */
   profileItems(): ItemList<Mithril.Children> {
-    const user = app.session.user!;
     const session: any = Object.create(SessionDropdown.prototype);
     session.attrs = {};
 
@@ -392,7 +391,7 @@ export default class UserMenu extends Component<UserMenuAttrs> {
   }
 
   /** 上下方向键在标签页间移动（纵向 `role="tablist"`）。 */
-  onkeydown(e: KeyboardEvent): void {
+  onkeydown = (e: KeyboardEvent): void => {
     const target = e.target as HTMLElement;
 
     if (!target.classList?.contains('LcoyUserMenu-tab')) return;
@@ -416,5 +415,5 @@ export default class UserMenu extends Component<UserMenuAttrs> {
 
     e.preventDefault();
     tabs[next]?.focus();
-  }
+  };
 }
