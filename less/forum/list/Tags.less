@@ -820,8 +820,11 @@
     flex-direction: column-reverse;
     align-items: center;
     justify-content: center;
-    min-width: 54px;
-    padding: 2px 12px;
+    // 两格等宽：此前「子标签」比「讨论」宽，竖线两侧大小不一。
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    width: 68px;
+    padding: 2px 6px;
 
     & + div {
       border-left: 1px solid var(--lcoy-border);
@@ -986,8 +989,8 @@
     margin-left: 52px;
 
     > div {
-      min-width: 44px;
-      padding: 2px 10px;
+      width: 60px;
+      padding: 2px 6px;
     }
 
     dd {

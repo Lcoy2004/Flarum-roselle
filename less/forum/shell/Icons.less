@@ -30,10 +30,14 @@ svg.LcoyLucide {
     width: 1.25em;
   }
 
-  // 输入框前缀图标：核心用 height: 100% 让图标在字段内垂直居中，
-  // 这里的 1em 高度优先级更高，会把图标压到字段顶部。
+  // 输入框前缀图标：核心把图标盒设为 36px 宽、height: 100%，
+  // 以便在其中居中 14px 的 Font Awesome 字形；对 SVG 来说整块
+  // 会被放大成 36px 的放大镜。这里保持盒子与垂直居中不变，
+  // 用对称内边距把实际绘制区域收回到 1em（14px）。
   &.Input-prefix-icon {
+    box-sizing: border-box;
     height: 100%;
+    padding: 0 11px;
   }
 }
 
