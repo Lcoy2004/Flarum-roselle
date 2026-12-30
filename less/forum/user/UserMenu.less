@@ -92,6 +92,8 @@
 .LcoyUserMenu {
   // `.menu-panel` 的 `--list-item-padding`。
   --lcoy-um-item-padding: 0.5em 1rem;
+  // 固定高度：切换标签时面板不再随内容变高变矮，个人主页标签也不会跳动。
+  --lcoy-um-height: 518px;
 
   position: absolute;
   // 贴齐页头底边：包裹层比页头矮，直接 100% 会让菜单压住页头。
@@ -101,7 +103,8 @@
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  max-height: ~"calc(100dvh - var(--lcoy-header-height) - 1em)";
+  height: ~"calc(100dvh - var(--lcoy-header-height) - 1em)";
+  max-height: var(--lcoy-um-height);
   padding: 0;
   border: 1px solid var(--lcoy-border);
   border-radius: var(--lcoy-radius);
@@ -132,8 +135,9 @@
 .LcoyUserMenu-bodyContents {
   display: flex;
   flex-direction: row-reverse;
+  flex: 1 1 auto;
+  min-width: 0;
   min-height: 0;
-  max-height: 100%;
   width: 100%;
 }
 
@@ -143,10 +147,8 @@
 .LcoyUserMenu-tabs {
   display: flex;
   flex-direction: column;
-  // 上方标签始终从顶部开始，个人主页固定在底部：面板随标签页内容
-  // 变高变矮时，整列不会跳到垂直居中或被迫从上到下滚动。
-  justify-content: space-between;
   flex: 0 0 auto;
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -154,8 +156,12 @@
 .LcoyUserMenu-tabList {
   display: flex;
   flex-direction: column;
+  flex: 0 0 auto;
 
+  // 个人主页标签固定在底部，上方标签固定从顶部开始；
+  // 不再依赖 justify-content，也不随面板内容高度变化。
   &--bottom {
+    margin-top: auto;
     border-top: 1px solid var(--lcoy-border);
   }
 }
@@ -240,12 +246,13 @@
 // ---------------------------------------------------------------------
 .LcoyUserMenu-panel {
   display: flex;
+  flex: 0 0 320px;
   flex-direction: column;
   box-sizing: border-box;
   width: 320px;
   min-width: 0;
   min-height: 0;
-  max-height: 100%;
+  height: 100%;
   border-right: 1px solid var(--lcoy-border);
   user-select: none;
 }
@@ -253,16 +260,16 @@
 .LcoyUserMenu-panelInner {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
   flex: 1 1 auto;
   min-height: 0;
-  max-height: 100%;
+  width: 100%;
 }
 
 // 条目（`menu-item` 的 `li`），在菜单和 /notifications 页中。
 .lcoy-um-items() {
   .LcoyUserMenu-list {
     display: flex;
+    flex: 1 1 auto;
     flex-direction: column;
     min-height: 0;
     margin: 0;
@@ -667,6 +674,7 @@
     left: 0;
     right: 0;
     width: auto;
+    height: ~"calc(var(--lcoy-visual-height, 100dvh) - var(--lcoy-header-height))";
     max-height: ~"calc(var(--lcoy-visual-height, 100dvh) - var(--lcoy-header-height))";
     padding-bottom: env(safe-area-inset-bottom, 0px);
     border-width: 1px 0;
