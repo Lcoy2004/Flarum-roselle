@@ -173,11 +173,12 @@
   }
 }
 
-// `.btn.user-menu-tab`：紧凑的标签按钮，每个高 38px。
+// 紧凑的图标标签栏，每个按钮高 28px；面板内容较少的标签页
+// 可以随标签栏一起收紧，不会在下方留下大片空白。
 .LcoyUserMenu-tab {
   position: relative;
   display: flex;
-  padding: 0.25em;
+  padding: 0.0625em;
   border: 1px solid transparent;
   border-radius: 0;
   background: none;
@@ -194,7 +195,7 @@
 
 .LcoyUserMenu-tabIcon {
   display: flex;
-  padding: 0.375em;
+  padding: 0.25em;
   border-radius: var(--lcoy-radius);
   color: var(--lcoy-primary-medium);
 
@@ -258,7 +259,6 @@
   width: 320px;
   min-width: 0;
   min-height: 0;
-  height: 100%;
   border-right: 1px solid var(--lcoy-border);
   user-select: none;
 }
@@ -580,9 +580,9 @@
 // ---------------------------------------------------------------------
 .LcoyUserMenu-profile {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   flex-wrap: nowrap;
-  height: 100%;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -590,10 +590,10 @@
   > li {
     display: flex;
     flex-direction: column;
-    flex: 0 0 auto;
+    flex: 1 1 auto;
+    min-height: 0;
     box-sizing: border-box;
     width: 100%;
-    height: 2.375em;
 
     &:hover,
     &:focus-within {
@@ -700,6 +700,12 @@
 
   .LcoyUserMenu-panel .LcoyUserMenu-item {
     padding-block: 0.15em;
+  }
+
+  // 手机端个人主页面板占满屏幕，条目保持紧凑高度而不是被拉长。
+  .LcoyUserMenu-profile > li {
+    flex: 0 0 auto;
+    height: 2.75em;
   }
 }
 
