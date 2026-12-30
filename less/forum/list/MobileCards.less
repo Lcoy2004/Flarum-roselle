@@ -72,6 +72,10 @@
     pointer-events: none;
     transition: opacity var(--lcoy-duration) var(--lcoy-ease);
 
+    .icon {
+      transition: transform var(--lcoy-duration) var(--lcoy-ease);
+    }
+
     &.is-disabled {
       display: none;
     }
@@ -94,6 +98,10 @@
   .LcoyList .DiscussionListItem[data-swipe='right'] .LcoySwipeLayer--read,
   .LcoyList .DiscussionListItem[data-swipe='left'] .LcoySwipeLayer--subscribe {
     opacity: 1;
+
+    .icon {
+      transform: scale(1.12);
+    }
   }
 }
 

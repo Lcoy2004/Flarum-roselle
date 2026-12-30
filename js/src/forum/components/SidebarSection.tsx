@@ -65,10 +65,12 @@ export default class SidebarSection extends Component<SidebarSectionAttrs> {
         )}
         {/* 区域折叠时内容仍保持挂载：扩展的小部件只在
             `oncreate` 中获取数据，卸载它们会让区域在重新打开时
-            为空。由 CSS 隐藏。 */}
-        <ul className="LcoySidebar-sectionContent" id={contentId}>
-          {vnode.children}
-        </ul>
+            为空。外层容器负责高度过渡，内容由 CSS 裁切隐藏。 */}
+        <div className="LcoySidebar-sectionCollapse" aria-hidden={this.collapsed ? 'true' : undefined}>
+          <ul className="LcoySidebar-sectionContent" id={contentId}>
+            {vnode.children}
+          </ul>
+        </div>
       </section>
     );
   }

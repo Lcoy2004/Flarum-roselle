@@ -214,7 +214,7 @@ export default function installDrafts() {
 
     items.add(
       'lcoyDraft',
-      <span className={`LcoyDraftStatus LcoyDraftStatus--${status}`} role={status === 'error' ? 'alert' : 'status'} title={label}>
+      <span key={status} className={`LcoyDraftStatus LcoyDraftStatus--${status}`} role={status === 'error' ? 'alert' : 'status'} title={label}>
         {icon && <Icon name={icon} />}
         <span className="LcoyDraftStatus-label">{label}</span>
       </span>,

@@ -33,6 +33,15 @@ export interface NotificationFilter {
   exclude?: string[] | null;
 }
 
+/** 为填满过滤标签页最多额外请求的页数，以及目标条目数。 */
+export const MAX_EXTRA_PAGES = 3;
+export const MIN_ITEMS = 10;
+
+/** 是否只显示部分类型（需要额外翻页补齐列表）。 */
+export function hasTypeFilter(filter: NotificationFilter): boolean {
+  return !!(filter.types || filter.exclude);
+}
+
 /** `app.notifications` 已加载的全部内容，按 API 顺序（最新在前）。 */
 export function loadedNotifications(): Notification[] {
   const state: any = app.notifications;
@@ -91,7 +100,7 @@ export function markNotificationRead(notification: Notification): Promise<unknow
  * `dismiss_types`。
  */
 export function dismissNotifications(filter: NotificationFilter | null): Promise<unknown> {
-  if (!filter || (!filter.types && !filter.exclude)) {
+  if (!filter || !hasTypeFilter(filter)) {
     return Promise.resolve(app.notifications.markAllAsRead()).then(() => m.redraw());
   }
 

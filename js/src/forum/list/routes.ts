@@ -78,7 +78,9 @@ export default function installRoutes(): void {
       const page = args[0] as number | undefined;
       const sort = this.getParams().sort;
 
-      if (sort && sort !== 'latest' && (currentSortRoute() || sort === HOT_SORT || sort === UNREAD_SORT)) {
+      // 服务端只预加载默认“最新”列表；任何其他排序（包括标签页上
+      // 的 ?sort=newest 等）都必须丢弃预加载文档并改为请求 API。
+      if (sort && sort !== 'latest') {
         (app as any).data.apiDocument = null;
       }
 

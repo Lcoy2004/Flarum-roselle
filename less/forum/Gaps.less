@@ -327,7 +327,14 @@ details.LcoySpoiler {
   }
 }
 
-// 用 j/k 选中的帖子（.topic-post.selected）：左侧的竖条。
+// 用 j/k 选中的帖子（.topic-post.selected）：左侧的竖条，
+// 切换选区时平滑过渡。
+.PostStream-item > .Post,
+.PostStream-item > .CommentPost,
+.PostStream-item > .EventPost {
+  transition: box-shadow var(--lcoy-duration) var(--lcoy-ease);
+}
+
 .PostStream-item.LcoyPostSelected > .Post,
 .PostStream-item.LcoyPostSelected > .CommentPost,
 .PostStream-item.LcoyPostSelected > .EventPost {

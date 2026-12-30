@@ -3,7 +3,13 @@
 // =====================================================================
 
 // Discourse 对键盘选中话题的高亮：左侧一条
-// 高亮色竖条。
+// 高亮色竖条；移动选区时平滑过渡而不是瞬间跳变。
+.DiscussionList-discussions > li {
+  transition:
+    background-color var(--lcoy-duration) var(--lcoy-ease),
+    box-shadow var(--lcoy-duration) var(--lcoy-ease);
+}
+
 .DiscussionList-discussions > li.LcoySelected {
   box-shadow: inset 3px 0 0 var(--lcoy-accent);
   background: var(--lcoy-hover);

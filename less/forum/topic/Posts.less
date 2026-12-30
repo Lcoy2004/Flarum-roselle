@@ -600,6 +600,7 @@
     font: inherit;
     cursor: pointer;
     overflow: hidden;
+    transition: color var(--lcoy-duration) var(--lcoy-ease);
 
     .Avatar {
       .Avatar--size(20px);
@@ -608,12 +609,17 @@
     .LcoyReplyTo-icon {
       color: var(--lcoy-primary-medium);
       font-size: 0.85em;
+      transition: color var(--lcoy-duration) var(--lcoy-ease);
     }
 
     &:hover,
     &:focus-visible,
     &--open {
       color: var(--lcoy-primary-high);
+
+      .LcoyReplyTo-icon {
+        color: var(--lcoy-primary-high);
+      }
     }
   }
 
@@ -1086,6 +1092,25 @@
   .Post-likedBy,
   .Post-mentionedBy {
     font-size: var(--lcoy-font-down-1);
+  }
+}
+
+// 展开“回复给”或“N 条回复”：内嵌内容自下而上显现，
+// 只播放一次，避免与整页动画重复。
+@keyframes lcoyEmbeddedUnfold {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .LcoyEmbedded {
+    animation: lcoyEmbeddedUnfold var(--lcoy-duration-slow) var(--lcoy-ease);
   }
 }
 

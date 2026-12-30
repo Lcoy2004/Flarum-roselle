@@ -156,6 +156,28 @@ function installMobileNav() {
     },
     { passive: true }
   );
+
+  // 新页面通常从顶部开始：恢复底部导航，避免带着上一页的
+  // “已隐藏”状态到达新页面。
+  extend(Page.prototype, 'oncreate', () => {
+    lastY = window.scrollY;
+
+    if (!hidden) return;
+
+    hidden = false;
+    document.getElementById('app')?.classList.remove('Lcoy--navHidden');
+  });
+
+  window.addEventListener(
+    'resize',
+    () => {
+      if (window.innerWidth >= 768 && hidden) {
+        hidden = false;
+        document.getElementById('app')?.classList.remove('Lcoy--navHidden');
+      }
+    },
+    { passive: true }
+  );
 }
 
 function mountSidebar(appElement: HTMLElement) {
@@ -178,6 +200,34 @@ function mountSidebar(appElement: HTMLElement) {
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') closeOverlaySidebar();
   });
+
+  // 手机端在面板内向左滑动关闭，和原生抽屉手势一致。
+  let touchStartX = 0;
+  let touchStartY = 0;
+
+  aside.addEventListener(
+    'touchstart',
+    (event) => {
+      if (event.touches.length !== 1 || !appElement.classList.contains('Lcoy--sidebarOverlay')) return;
+
+      touchStartX = event.touches[0].clientX;
+      touchStartY = event.touches[0].clientY;
+    },
+    { passive: true }
+  );
+
+  aside.addEventListener(
+    'touchend',
+    (event) => {
+      if (!appElement.classList.contains('Lcoy--sidebarOverlay') || event.changedTouches.length !== 1) return;
+
+      const dx = event.changedTouches[0].clientX - touchStartX;
+      const dy = event.changedTouches[0].clientY - touchStartY;
+
+      if (dx < -60 && Math.abs(dx) > Math.abs(dy) * 1.5) closeOverlaySidebar();
+    },
+    { passive: true }
+  );
 
   const backdrop = document.createElement('div');
   backdrop.className = 'LcoySidebar-backdrop';

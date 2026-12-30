@@ -11,7 +11,9 @@ import app from 'flarum/forum/app';
 import Component from 'flarum/common/Component';
 import type { ComponentAttrs } from 'flarum/common/Component';
 import Link from 'flarum/common/components/Link';
+import Separator from 'flarum/common/components/Separator';
 import listItems from 'flarum/common/helpers/listItems';
+import classList from 'flarum/common/utils/classList';
 import type ItemList from 'flarum/common/utils/ItemList';
 import type Notification from 'flarum/common/models/Notification';
 import type Post from 'flarum/common/models/Post';
@@ -21,10 +23,13 @@ import type Mithril from 'mithril';
 import {
   BOOKMARK_TYPES,
   IconAvatar,
+  MAX_EXTRA_PAGES,
+  MIN_ITEMS,
   MenuItem,
   NotificationItem,
   dismissNotifications,
   filteredNotifications,
+  hasTypeFilter,
   type NotificationFilter,
 } from './notifications';
 import { menuIcon } from './icons';
@@ -183,13 +188,7 @@ export interface NotificationsPanelAttrs extends ComponentAttrs {
   showAllHref?: string | null;
   showAllTitle?: string;
   dismissTitle?: string;
-  /** 通知之前的额外条目（书签会用到）。 */
-  extra?: () => Mithril.Children[];
 }
-
-/** 为填满一个过滤标签页还要额外请求多少页（API 不按类型过滤）。 */
-const MAX_EXTRA_PAGES = 3;
-const MIN_ITEMS = 10;
 
 export class NotificationsPanel extends Component<NotificationsPanelAttrs> {
   extraPages = 0;
@@ -197,8 +196,7 @@ export class NotificationsPanel extends Component<NotificationsPanelAttrs> {
   view() {
     const state: any = app.notifications;
     const notifications = filteredNotifications(this.attrs.filter);
-    const extra = this.attrs.extra ? this.attrs.extra() : [];
-    const items = [...extra, ...notifications.map((notification: Notification) => NotificationItem(notification))].filter(Boolean);
+    const items = notifications.map((notification: Notification) => NotificationItem(notification)).filter(Boolean);
     const loading = (state.isLoading() || neverLoaded(state)) && !items.length;
 
     if (loading) return NotificationSkeleton();
@@ -240,16 +238,21 @@ export class NotificationsPanel extends Component<NotificationsPanelAttrs> {
 
   wantsMore(): boolean {
     const state: any = app.notifications;
-    const filtered = !!(this.attrs.filter.types || this.attrs.filter.exclude);
 
-    return filtered && state.hasNext() && this.extraPages < MAX_EXTRA_PAGES && filteredNotifications(this.attrs.filter).length < MIN_ITEMS;
+    return (
+      hasTypeFilter(this.attrs.filter) &&
+      state.hasNext() &&
+      this.extraPages < MAX_EXTRA_PAGES &&
+      filteredNotifications(this.attrs.filter).length < MIN_ITEMS
+    );
   }
 
   /** 在条目很少的过滤标签页中，请求后续页面（最多 3 页）。 */
   fill(): void {
     const state: any = app.notifications;
 
-    if (state.isLoading() || !state.hasItems() || !this.wantsMore()) return;
+    // 正在加载下一页时不再重复请求，避免一次更新触发并发的 loadNext。
+    if (state.isLoading() || state.isLoadingNext?.() || !state.hasItems() || !this.wantsMore()) return;
 
     this.extraPages++;
     Promise.resolve(state.loadNext()).catch(() => {});
@@ -464,9 +467,12 @@ function closeOnItemClick(e: MouseEvent): void {
 }
 
 export function ProfilePanel(items: ItemList<Mithril.Children>): Mithril.Children {
+  // 分隔线在方块网格中不显示：直接移除，避免占用网格单元影响奇偶排布。
+  const rows = listItems(items.toArray().filter((item: any) => !(item && item.tag === Separator)));
+
   return (
-    <ul className="LcoyUserMenu-profile" onclick={closeOnItemClick}>
-      {listItems(items.toArray())}
+    <ul className={classList('LcoyUserMenu-profile', { 'LcoyUserMenu-profile--odd': rows.length % 2 === 1 })} onclick={closeOnItemClick}>
+      {rows}
     </ul>
   );
 }

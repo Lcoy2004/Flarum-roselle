@@ -312,9 +312,7 @@ export default class UserMenu extends Component<UserMenuAttrs> {
     // 会话菜单的身份（头像和名字）不在 Discourse 的
     // 标签页中：头像已经在头部。
     // 回复、收藏、草稿、私信入口已在侧边栏，个人主页面板不再重复。
-    ['lcoyIdentity', 'lcoyIdentitySeparator', 'lcoyActivity', 'lcoyBookmarks', 'lcoyDrafts', 'messages'].forEach(
-      (key) => items.has(key) && items.remove(key)
-    );
+    ['lcoyIdentity', 'lcoyIdentitySeparator', 'lcoyActivity', 'lcoyBookmarks', 'lcoyDrafts', 'messages'].forEach((key) => items.remove(key));
 
     if (app.allowUserColorScheme) {
       const switcher: any = Object.create(ThemeSwitcher.prototype);
@@ -332,6 +330,10 @@ export default class UserMenu extends Component<UserMenuAttrs> {
         -80
       );
     }
+
+    // 管理后台始终排在末尾：奇数个按钮时它单独占满最后一行，
+    // 偶数个按钮时与普通项一样排入两列。
+    if (items.has('administration')) items.setPriority('administration', -1000);
 
     return items;
   }

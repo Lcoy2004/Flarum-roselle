@@ -48,7 +48,7 @@ export default function installUserMenu(): void {
     extend(HeaderSecondary.prototype, 'items', function (items: ItemList<Mithril.Children>) {
       if (!userMenuEnabled()) return;
 
-      ABSORBED_HEADER_ITEMS.forEach((key) => items.has(key) && items.remove(key));
+      ABSORBED_HEADER_ITEMS.forEach((key) => items.remove(key));
 
       // 使用与会话菜单相同的键（`session`）和优先级：头部图标的顺序
       //（手机上也是）已经把它算在内。

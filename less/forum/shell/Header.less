@@ -654,10 +654,24 @@
       .LinkButton {
         color: var(--lcoy-primary) !important;
 
-        .Button-label,
+        .Button-label {
+          color: inherit !important;
+        }
+
+        // 图标颜色交给用户菜单自己的状态（普通/悬停），不再统一继承，
+        // 否则个人主页链接图标与按钮图标的颜色和悬停过渡会不一致。
         .Button-icon,
         .icon {
-          color: inherit !important;
+          color: var(--lcoy-um-control-icon, var(--lcoy-primary)) !important;
+          transition: color var(--lcoy-duration) var(--lcoy-ease);
+        }
+
+        &:hover,
+        &:focus-visible {
+          .Button-icon,
+          .icon {
+            color: var(--lcoy-um-control-hover, var(--lcoy-um-control-icon, var(--lcoy-primary))) !important;
+          }
         }
       }
 

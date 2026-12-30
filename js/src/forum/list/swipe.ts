@@ -102,7 +102,11 @@ export function attachSwipe(row: HTMLElement, actions: SwipeActions): () => void
     // 只在横向锁定后处理位移。监听保持 passive：横向手势由
     // `touch-action: pan-y` 在 CSS 层挡住，纵向滚动与缩放始终由
     // 浏览器负责，滚动不会被这个监听阻塞（手机上这是主要的卡顿来源）。
-    dx = Math.max(-MAX, Math.min(MAX, x));
+    // 超过操作层宽度后增加阻尼，形成轻微“拉不动”的回弹手感。
+    const distance = Math.abs(x);
+    const damped = distance <= MAX ? distance : MAX + Math.min(24, (distance - MAX) * 0.22);
+
+    dx = (x < 0 ? -1 : 1) * damped;
     content.style.transform = `translate3d(${dx}px, 0, 0)`;
     row.dataset.swipe = Math.abs(dx) >= THRESHOLD ? (dx < 0 ? 'left' : 'right') : 'idle';
   };

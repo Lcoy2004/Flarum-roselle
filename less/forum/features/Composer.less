@@ -296,6 +296,19 @@
 // 草稿（fof/drafts）：页脚中的错误、关闭时的询问、"新话题"
 // 按钮的"⌄"以及个人资料标签页
 // ---------------------------------------------------------------------
+// 草稿状态在“保存中/已保存/错误”之间切换时轻微淡入，
+// 由 Mithril 的 key 变化触发重播。
+@keyframes lcoyDraftStatusIn {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .LcoyDraftStatus {
   display: inline-flex;
   align-items: center;
@@ -306,6 +319,12 @@
 
   &--error {
     color: var(--lcoy-danger);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .LcoyDraftStatus {
+    animation: lcoyDraftStatusIn var(--lcoy-duration) var(--lcoy-ease);
   }
 }
 

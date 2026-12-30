@@ -268,6 +268,25 @@
   }
 }
 
+// 无限滚动 / “加载更多”追加的新行：只给新增行一次轻微上移淡入，
+// 与页面进入时的整页动画区分开，避免重复动效。
+@keyframes lcoyListItemIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .LcoyList .DiscussionListItem.LcoyListItem--appended {
+    animation: lcoyListItemIn var(--lcoy-duration-slow) var(--lcoy-ease) both;
+  }
+}
+
 // ⋮ 列仅在某个行有控件时存在（访客
 // 没有）：此时行和头部在末尾预留相同宽度，任何内容
 // 都不会压到回复、浏览或活动之上。在手机端核心
@@ -892,6 +911,27 @@
 // ---------------------------------------------------------------------
 .LcoyListSkeleton {
   pointer-events: none;
+}
+
+// 翻页骨架行与底部“加载更多”控件出现时淡入；
+// 骨架行默认延迟 80ms 显现，网络很快时不会闪烁。
+@keyframes lcoyNextPageIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .LcoyListSkeleton-item--page {
+    animation: lcoyNextPageIn var(--lcoy-duration-slow) var(--lcoy-ease) both;
+  }
+
+  .LcoyList .DiscussionList-loadMore > * {
+    animation: lcoyNextPageIn var(--lcoy-duration) var(--lcoy-ease) both;
+  }
 }
 
 .LcoyListSkeleton .LcoySkeleton--word.LcoyListSkeleton-number {

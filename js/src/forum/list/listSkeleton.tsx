@@ -19,9 +19,14 @@ const ROWS = 8;
 const TITLES = [62, 44, 71, 38, 55, 66, 48, 59];
 const BADGES = ['5em', '7em', '4.5em', '6em'];
 
-function row(index: number, showViews: boolean): Mithril.Children {
+function row(index: number, showViews: boolean, keyPrefix = 'lcoy-skeleton', className = ''): Mithril.Children {
   return (
-    <li key={`lcoy-skeleton-${index}`} className="LcoyListSkeleton-item" aria-hidden="true">
+    <li
+      key={`${keyPrefix}-${index}`}
+      className={`LcoyListSkeleton-item${className ? ` ${className}` : ''}`}
+      aria-hidden="true"
+      style={{ animationDelay: className ? `${80 + index * 50}ms` : undefined }}
+    >
       <div className="DiscussionListItem LcoyListSkeleton">
         <div className="DiscussionListItem-content">
           <div className="DiscussionListItem-main LcoyTopic">
@@ -68,4 +73,9 @@ function row(index: number, showViews: boolean): Mithril.Children {
 
 export default function listSkeleton(showViews: boolean): Mithril.Children[] {
   return Array.from({ length: ROWS }, (_, index) => row(index, showViews));
+}
+
+/** 翻页加载时追加在末尾的少量骨架行（延迟显现，快速加载不闪烁）。 */
+export function pageSkeleton(showViews: boolean, rows = 2): Mithril.Children[] {
+  return Array.from({ length: rows }, (_, index) => row(index, showViews, 'lcoy-page-skeleton', 'LcoyListSkeleton-item--page'));
 }

@@ -18,7 +18,7 @@ import type Mithril from 'mithril';
 import { forumBool, t } from '../utils/settings';
 import { listHasViews } from './metrics';
 import { activeSort } from './sorts';
-import listSkeleton from './listSkeleton';
+import listSkeleton, { pageSkeleton } from './listSkeleton';
 
 /**
  * 上一次加载的列表是否带有浏览量列：在下一页加载期间
@@ -47,6 +47,31 @@ function sortableColumn(label: string, sort: string, enabled: boolean, className
       {active && <Icon name="fas fa-chevron-down" className="LcoyListHeader-arrow" />}
     </button>
   );
+}
+
+/**
+ * 找到 `ul.DiscussionList-discussions` 中实际存放行 `<li>` 的数组。
+ * 核心用嵌套数组作为 fragment 交给 Mithril，因此在 vnode 树中
+ * 可能被包装成带 `children` 的 fragment vnode。
+ */
+function rowArray(children: any): any[] | null {
+  if (!Array.isArray(children)) return null;
+
+  if (children.some((child) => child && child.tag === 'li')) return children;
+
+  for (const child of children) {
+    if (Array.isArray(child)) {
+      const found = rowArray(child);
+
+      if (found) return found;
+    } else if (child && typeof child === 'object') {
+      const found = rowArray(child.children);
+
+      if (found) return found;
+    }
+  }
+
+  return null;
 }
 
 function headerView(state: DiscussionListState, showViews: boolean): Mithril.Children {
@@ -94,6 +119,21 @@ export default function installListHeader(): void {
       if (list) {
         list.children = listSkeleton(showViews);
         if (more) more.children = [];
+      }
+    } else if (state.isLoadingNext() && state.hasItems()) {
+      // 翻页加载：在列表末尾显示少量骨架行（带延迟显现，快速加载不闪烁），
+      // 新数据到达后由真实行替换并播放追加行的入场动画。
+      const children = vdom.children as any[];
+      const list = children.find((child) => child?.attrs?.className === 'DiscussionList-discussions');
+      const more = children.find((child) => child?.attrs?.className === 'DiscussionList-loadMore');
+
+      if (list) {
+        const rows = rowArray(list.children);
+
+        if (rows) {
+          rows.push(...pageSkeleton(showViews));
+          if (more) more.children = [];
+        }
       }
     }
 

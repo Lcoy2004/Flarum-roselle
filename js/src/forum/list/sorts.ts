@@ -80,7 +80,12 @@ export default function installSorts(): void {
       params.filter = { ...params.filter, ...(personal ? { lcoyUnread: '1' } : { unread: '1' }) };
     }
 
-    if (sort === 'newest' && personal) {
+    // “新帖”的未读过滤只用于全站列表：标签页、搜索结果等已经是
+    // 更窄的范围，再叠加 lcoyNew 会把结果错误地筛空。
+    const filter = params.filter as Record<string, any> | undefined;
+    const narrowed = !!(filter?.tag || filter?.['-tag'] || this.getParams().q);
+
+    if (sort === 'newest' && personal && !narrowed) {
       params.filter = { ...params.filter, lcoyNew: '1' };
     }
   });
