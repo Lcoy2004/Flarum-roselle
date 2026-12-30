@@ -143,8 +143,9 @@
 .LcoyUserMenu-tabs {
   display: flex;
   flex-direction: column;
-  // 标签列比面板短时垂直居中，避免下方留下大片空白。
-  justify-content: center;
+  // 上方标签始终从顶部开始，个人主页固定在底部：面板随标签页内容
+  // 变高变矮时，整列不会跳到垂直居中或被迫从上到下滚动。
+  justify-content: space-between;
   flex: 0 0 auto;
   overflow-y: auto;
   overscroll-behavior: contain;
