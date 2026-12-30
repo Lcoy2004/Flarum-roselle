@@ -19,7 +19,6 @@ import app from 'flarum/forum/app';
 import Component from 'flarum/common/Component';
 import type { ComponentAttrs } from 'flarum/common/Component';
 import Button from 'flarum/common/components/Button';
-import LinkButton from 'flarum/common/components/LinkButton';
 import SessionDropdown from 'flarum/forum/components/SessionDropdown';
 import ThemeSwitcher from 'flarum/forum/components/ThemeSwitcher';
 import ItemList from 'flarum/common/utils/ItemList';
@@ -313,30 +312,10 @@ export default class UserMenu extends Component<UserMenuAttrs> {
 
     // 会话菜单的身份（头像和名字）不在 Discourse 的
     // 标签页中：头像已经在头部。
-    ['lcoyIdentity', 'lcoyIdentitySeparator'].forEach((key) => items.has(key) && items.remove(key));
-
-    // 不要“摘要”：“个人资料”已经开始于“讨论”（资料的默认标签页）。
-
-    if (!items.has('lcoyActivity')) {
-      // “个人资料”落在摘要；这一项直达回复（不再混入新讨论）。
-      items.add(
-        'lcoyActivity',
-        <LinkButton icon="far fa-comment" href={app.route('user.activity', { username: user.slug() })}>
-          {um('profile.replies')}
-        </LinkButton>,
-        94
-      );
-    }
-
-    if (isMessagesEnabled() && !items.has('messages')) {
-      items.add(
-        'messages',
-        <LinkButton icon="far fa-envelope" href={app.route('messages')}>
-          {um('profile.messages')}
-        </LinkButton>,
-        80
-      );
-    }
+    // 回复、收藏、草稿、私信入口已在侧边栏，个人主页面板不再重复。
+    ['lcoyIdentity', 'lcoyIdentitySeparator', 'lcoyActivity', 'lcoyBookmarks', 'lcoyDrafts', 'messages'].forEach(
+      (key) => items.has(key) && items.remove(key)
+    );
 
     if (app.allowUserColorScheme) {
       const switcher: any = Object.create(ThemeSwitcher.prototype);

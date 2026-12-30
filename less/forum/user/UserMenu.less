@@ -131,6 +131,14 @@
   }
 }
 
+// 个人主页条目精简后不再需要占满通知面板的高度；桌面端按内容收紧，
+// 标签列仍固定在顶部，切换标签不会移动标签按钮。
+@media @tablet-up {
+  .LcoyUserMenu[data-tab-id='profile'] {
+    height: auto;
+  }
+}
+
 // `.panel-body-contents` 使用 `row-reverse`：标签页位于右侧。
 .LcoyUserMenu-bodyContents {
   display: flex;
@@ -165,12 +173,11 @@
   }
 }
 
-// `.btn.user-menu-tab`：图标周围 0.375em，图标有 0.5em 内边距
-// 和圆角 8——每个标签页 46px，带 `.btn` 的透明边框。
+// `.btn.user-menu-tab`：紧凑的标签按钮，每个高 38px。
 .LcoyUserMenu-tab {
   position: relative;
   display: flex;
-  padding: 0.375em;
+  padding: 0.25em;
   border: 1px solid transparent;
   border-radius: 0;
   background: none;
@@ -187,7 +194,7 @@
 
 .LcoyUserMenu-tabIcon {
   display: flex;
-  padding: 0.5em;
+  padding: 0.375em;
   border-radius: var(--lcoy-radius);
   color: var(--lcoy-primary-medium);
 
@@ -583,10 +590,10 @@
   > li {
     display: flex;
     flex-direction: column;
-    flex: 1 1 auto;
-    max-height: 3.25em;
+    flex: 0 0 auto;
     box-sizing: border-box;
     width: 100%;
+    height: 2.375em;
 
     &:hover,
     &:focus-within {
@@ -614,7 +621,7 @@
     height: auto;
     min-height: 0;
     margin: 0;
-    padding: var(--lcoy-um-item-padding, 0.5em 1rem);
+    padding: 0 1rem;
     border: 0;
     border-radius: 0;
     background: none !important;
